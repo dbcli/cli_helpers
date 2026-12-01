@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preserve iterator-based column headers when formatting timestamps.
+
 ## Version 2.15.5
 
 (released on 2026-11-25)
