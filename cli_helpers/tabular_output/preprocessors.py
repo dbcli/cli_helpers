@@ -2,6 +2,7 @@
 """These preprocessor functions are used to process data prior to output."""
 
 import string
+from collections.abc import Iterator
 from datetime import datetime
 
 from cli_helpers import utils
@@ -396,6 +397,9 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
     """
     if column_date_formats is None:
         return iter(data), headers
+
+    if isinstance(headers, Iterator):
+        headers = list(headers)
 
     def _format_timestamp(value, name, column_date_formats):
         if name not in column_date_formats:

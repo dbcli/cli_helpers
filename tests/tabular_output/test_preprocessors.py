@@ -399,7 +399,8 @@ def test_enforce_iterable():
             assert False, "{} returns headers as iterator".format(name)
 
 
-def test_format_timestamps():
+@pytest.mark.parametrize("header_type", [list, tuple, iter])
+def test_format_timestamps(header_type):
     data = (
         ("name1", "2024-12-13T18:32:22", "2024-12-13T19:32:22", "2024-12-13T20:32:22"),
         ("name2", "2025-02-13T02:32:22", "2025-02-13T02:32:22", "2025-02-13T02:32:22"),
@@ -410,7 +411,9 @@ def test_format_timestamps():
         "date_col": "%Y-%m-%d",
         "datetime_col": "%I:%M:%S %m/%d/%y",
     }
-    result_data, result_headers = format_timestamps(data, headers, column_date_formats)
+    result_data, result_headers = format_timestamps(
+        data, header_type(headers), column_date_formats
+    )
 
     expected = [
         ["name1", "2024-12-13", "07:32:22 12/13/24", "2024-12-13T20:32:22"],
@@ -418,4 +421,4 @@ def test_format_timestamps():
         ["name3", None, "not-actually-timestamp", "2025-02-13T02:32:22"],
     ]
     assert expected == list(result_data)
-    assert headers == result_headers
+    assert headers == list(result_headers)
