@@ -16,7 +16,10 @@ class CustomEncoder(json.JSONEncoder):
         if isinstance(o, Decimal):
             return float(o)
         else:
-            return super(CustomEncoder, self).default(o)
+            # Database drivers return values such as datetimes and UUIDs that
+            # JSON can't represent: write them as strings, like the other
+            # output formats do.
+            return str(o)
 
 
 def adapter(data, headers, table_format="jsonl", **_kwargs):

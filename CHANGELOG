@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Write values that JSON can't represent, such as datetimes and UUIDs, as strings in the `jsonl` formats instead of failing.
+
 ## Version 2.15.6
 
 (released on 2026-12-01)
