@@ -3,6 +3,8 @@
 
 from __future__ import unicode_literals
 
+import datetime
+import uuid
 from decimal import Decimal
 
 from cli_helpers.tabular_output import json_output_adapter
@@ -61,4 +63,25 @@ def test_unicode_with_jsonl_esc():
     assert (
         "\n".join(output)
         == """{"letters":"\\u89c2\\u97f3","number":1}\n{"letters":"\\u03a0\\u03bf\\u03c3\\u03b5\\u03b9\\u03b4\\u1ff6\\u03bd","number":456}"""
+    )
+
+
+def test_non_json_values_with_jsonl():
+    """Test that the jsonl wrapper writes values JSON can't represent as strings
+    and keeps numbers numeric."""
+    data = [
+        [
+            datetime.datetime(2026, 12, 4, 10, 30),
+            datetime.date(2026, 12, 4),
+            uuid.UUID(int=1),
+            1,
+            1.5,
+            Decimal("2.5"),
+        ]
+    ]
+    headers = ["timestamp", "date", "id", "int", "float", "decimal"]
+    output = json_output_adapter.adapter(iter(data), headers, table_format="jsonl")
+    assert (
+        "\n".join(output)
+        == """{"timestamp":"2026-12-04 10:30:00","date":"2026-12-04","id":"00000000-0000-0000-0000-000000000001","int":1,"float":1.5,"decimal":2.5}"""
     )
