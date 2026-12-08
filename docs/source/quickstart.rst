@@ -115,18 +115,18 @@ formats, we could::
 
     >>> data = [[1, 1.5], [2, 19.605], [3, 100.0]]
     >>> headers = ['id', 'rating']
-    >>> print("\n".join(format_output(iter(data), headers, format_name='simple', disable_numparse=True)))
-    id    rating
-    ----  --------
-    1     1.5
-    2     19.605
-    3     100.0
-    >>> print("\n".join(format_output(iter(data), headers, format_name='simple', disable_numparse=False)))
-      id    rating
-    ----  --------
-       1     1.5
-       2    19.605
-       3   100
+    >>> print("\n".join(tabular_output.format_output(iter(data), headers, format_name='simple', disable_numparse=True)))
+    id  rating
+    --  ------
+    1   1.5
+    2   19.605
+    3   100.0
+    >>> print("\n".join(tabular_output.format_output(iter(data), headers, format_name='simple', disable_numparse=False)))
+    id   rating
+    --  -------
+     1    1.5
+     2   19.605
+     3  100
 
 
 Lists and tuples and bytearrays. Oh my!
@@ -140,12 +140,12 @@ far-fetched example to prove the point::
     >>> step = 3
     >>> data = [range(n, n + step) for n in range(0, 9, step)]
     >>> headers = 'abc'
-    >>> print("\n".join(format_output(iter(data), headers, format_name='simple')))
-      a    b    c
-    ---  ---  ---
-      0    1    2
-      3    4    5
-      6    7    8
+    >>> print("\n".join(tabular_output.format_output(iter(data), headers, format_name='simple')))
+    a  b  c
+    -  -  -
+    0  1  2
+    3  4  5
+    6  7  8
 
 Real life examples include a PyMySQL
 :class:`Cursor <pymysql:pymysql.cursors.Cursor>` with

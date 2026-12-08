@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix the quickstart examples for formatter options and iterable inputs.
+
 ## Version 2.15.6
 
 (released on 2026-12-01)
