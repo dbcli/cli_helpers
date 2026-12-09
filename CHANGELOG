@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Document the formatter's iterator output and fix the API examples.
 - Fix the quickstart examples for formatter options and iterable inputs.
 - Write values that JSON can't represent, such as datetimes and UUIDs, as strings in the `jsonl` formats instead of failing.
 
