@@ -57,22 +57,25 @@ class TabularOutputFormatter(object):
       >>> formatter = TabularOutputFormatter(format_name='simple')
       >>> data = ((1, 87), (2, 80), (3, 79))
       >>> headers = ('day', 'temperature')
-      >>> print(formatter.format_output(data, headers))
-        day    temperature
-      -----  -------------
-          1             87
-          2             80
-          3             79
+      >>> print("\\n".join(formatter.format_output(data, headers)))
+      day  temperature
+      ---  -----------
+        1           87
+        2           80
+        3           79
+
+    With a built-in format, the result is an iterator of strings, not a single
+    string. Join the strings with newlines to display the table as above.
 
     You can use any :term:`iterable` for the data or headers::
 
       >>> data = enumerate(('87', '80', '79'), 1)
-      >>> print(formatter.format_output(data, headers))
-        day    temperature
-      -----  -------------
-          1             87
-          2             80
-          3             79
+      >>> print("\\n".join(formatter.format_output(data, headers)))
+      day  temperature
+      ---  -----------
+        1           87
+        2           80
+        3           79
 
     """
 
@@ -150,8 +153,8 @@ class TabularOutputFormatter(object):
         :param tuple preprocessors: Additional preprocessors to call before
                                     any formatter preprocessors.
         :param \*\*kwargs: Optional arguments for this call to the formatter.
-        :return: The formatted data.
-        :rtype: str
+        :return: An iterator of formatted strings for built-in formats, or the
+                 return value of the registered handler for custom formats.
         :raises ValueError: If the *format_name* is not recognized.
 
         """
@@ -203,8 +206,8 @@ def format_output(data, headers, format_name, **kwargs):
     :param iterable headers: The column headers.
     :param str format_name: The display format to use.
     :param \*\*kwargs: Optional arguments for this call to the formatter.
-    :return: The formatted data.
-    :rtype: str
+    :return: An iterator of formatted strings for built-in formats, or the
+             return value of the registered handler for custom formats.
 
     """
     formatter = TabularOutputFormatter(format_name=format_name)
