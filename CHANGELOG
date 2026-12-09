@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased
+## Version 2.15.7
 
-- Document the formatter's iterator output and fix the API examples.
+(released on 2026-12-09)
+
 - Fix the quickstart examples for formatter options and iterable inputs.
 - Write values that JSON can't represent, such as datetimes and UUIDs, as strings in the `jsonl` formats instead of failing.
-
+- Document the formatter's iterator output and fix the API examples.
+	
 ## Version 2.15.6
 
 (released on 2026-12-01)
