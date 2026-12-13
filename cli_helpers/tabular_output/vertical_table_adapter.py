@@ -3,6 +3,8 @@
 
 from __future__ import unicode_literals
 
+from itertools import chain
+
 from wcwidth import wcswidth
 
 from cli_helpers.utils import filter_dict_by_key, strip_ansi
@@ -54,8 +56,15 @@ def vertical_table(
     :rtype: str
 
     """
-    if data and not headers:
-        headers = [" " * len(x) for x in data[0]]
+    headers = list(headers) if headers is not None else []
+    if not headers:
+        rows = iter(data)
+        try:
+            first = tuple(next(rows))
+        except StopIteration:
+            return
+        headers = [" " * len(x) for x in first]
+        data = chain((first,), rows)
     header_widths = [wcswidth(strip_ansi(x)) for x in headers]
     header_len = max(header_widths or [0])
     padded_headers = [
