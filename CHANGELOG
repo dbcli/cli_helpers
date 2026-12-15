@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preserve column names and row values when passing iterators to `vertical_table()`.
+
 ## Version 2.15.7
 
 (released on 2026-12-09)
