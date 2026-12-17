@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Accept non-sequence header iterables when aligning decimals, quoting whitespace, and formatting timestamps.
 - Preserve column names and row values when passing iterators to `vertical_table()`.
 
 ## Version 2.15.7
