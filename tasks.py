@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Common development tasks for setup.py to use."""
+"""Common development tasks for the project."""
 
 import re
 import subprocess
