@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Preserve column names and row values when passing iterators to `vertical_table()`.
+- Write `Decimal` values exactly in the `jsonl` formats instead of rounding them to floats, and write NaN and Infinity as `null` so the output is valid JSON.
 
 ## Version 2.15.7
 
