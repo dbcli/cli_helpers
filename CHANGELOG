@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Preserve column names and row values when passing iterators to `vertical_table()`.
+- Switch packaging configuration to pyproject (internal).
 
 ## Version 2.15.7
 
