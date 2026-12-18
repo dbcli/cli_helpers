@@ -119,6 +119,43 @@ def test_align_decimals():
     assert expected == (list(results[0]), results[1])
 
 
+@pytest.mark.parametrize(
+    "preprocess, rows, headers, options, expected",
+    [
+        (
+            align_decimals,
+            [(2.5,), (123.5,)],
+            ("value",),
+            {"column_types": (float,)},
+            [["  2.5"], ["123.5"]],
+        ),
+        (
+            quote_whitespaces,
+            [(" a ",), ("b",)],
+            ("label",),
+            {},
+            [["' a '"], ["'b'"]],
+        ),
+        (
+            format_timestamps,
+            [("2026-01-01",), ("not a date",)],
+            ("stamp",),
+            {"column_date_formats": {"stamp": "%Y"}},
+            [["2026"], ["not a date"]],
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "header_factory", [iter, lambda names: dict.fromkeys(names).keys()]
+)
+def test_preprocessors_accept_non_sequence_header_iterables(
+    preprocess, rows, headers, options, expected, header_factory
+):
+    data, result_headers = preprocess(iter(rows), header_factory(headers), **options)
+    assert list(data) == expected
+    assert tuple(result_headers) == headers
+
+
 def test_align_decimals_empty_result():
     """Test align_decimals() with no results."""
     data = []
