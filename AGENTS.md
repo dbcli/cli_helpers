@@ -32,8 +32,8 @@ This project supports Python 3.6 and newer. Use a virtual environment and instal
 the development dependencies with:
 
 ```bash
-python -m pip install -r requirements-dev.txt
-python -m pip install --editable .
+uv pip install -r requirements-dev.txt
+uv pip install --editable .
 ```
 
 Package metadata and dependencies are in `setup.cfg`; build requirements are in
