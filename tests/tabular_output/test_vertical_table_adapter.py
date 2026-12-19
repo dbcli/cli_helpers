@@ -79,3 +79,19 @@ def test_vertical_table_customized():
             sep_length=(1, 5),
         )
     )
+
+
+@pytest.mark.parametrize("headers", [["name"], []])
+def test_vertical_table_consumes_one_row_at_a_time(headers):
+    consumed = []
+
+    def rows():
+        for name in ("Alice", "Bob"):
+            consumed.append(name)
+            yield (name,)
+
+    output = vertical_table_adapter.vertical_table(rows(), headers)
+    assert next(output).endswith(" | Alice")
+    assert consumed == ["Alice"]
+    assert next(output).endswith(" | Bob")
+    assert consumed == ["Alice", "Bob"]
