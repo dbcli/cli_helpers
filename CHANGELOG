@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stream vertical output one row at a time instead of buffering all formatted rows.
+
 - Accept non-sequence header iterables when aligning decimals, quoting whitespace, and formatting timestamps.
 - Preserve column names and row values when passing iterators to `vertical_table()`.
 - Switch packaging configuration to pyproject (internal).
