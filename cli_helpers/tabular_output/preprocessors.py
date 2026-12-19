@@ -288,7 +288,7 @@ def style_output(
     .. NOTE::
         This requires the `Pygments <http://pygments.org/>`_ library to
         be installed. You can install it with CLI Helpers as an extra::
-            $ pip install cli_helpers[styles]
+            $ uv pip install cli_helpers[styles]
 
     Example usage::
 

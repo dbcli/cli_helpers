@@ -6,6 +6,7 @@
 - Accept non-sequence header iterables when aligning decimals, quoting whitespace, and formatting timestamps.
 - Preserve column names and row values when passing iterators to `vertical_table()`.
 - Switch packaging configuration to pyproject (internal).
+- Publish package releases to PyPI with GitHub Actions (internal).
 - Add an agents.md file (internal).
 
 ## Version 2.15.7
