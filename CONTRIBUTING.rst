@@ -17,12 +17,10 @@ Ready to contribute? Here's how to set up CLI Helpers for local development.
 
     $ git remote add upstream git@github.com:dbcli/cli_helpers.git
 
-4. Set up a `virtual environment <http://docs.python-guide.org/en/latest/dev/virtualenvs>`_
-   for development::
+4. Set up a virtual environment with uv::
 
     $ cd cli_helpers
-    $ pip install virtualenv
-    $ virtualenv cli_helpers_dev
+    $ uv venv cli_helpers_dev
 
    We've just created a virtual environment called ``cli_helpers_dev``
    that we'll use to install all the dependencies and tools we need to work on CLI Helpers.
@@ -36,8 +34,8 @@ Ready to contribute? Here's how to set up CLI Helpers for local development.
 
 5. From within the virtual environment, install the dependencies and development tools::
 
-    $ pip install -r requirements-dev.txt
-    $ pip install --editable .
+    $ uv pip install -r requirements-dev.txt
+    $ uv pip install --editable .
 
 6. Create a branch for your bugfix or feature based off the ``main`` branch::
 
@@ -56,6 +54,20 @@ Ready to contribute? Here's how to set up CLI Helpers for local development.
 
 9. `Create a pull request <https://help.github.com/articles/creating-a-pull-request-from-a-fork/>`_
    on GitHub.
+
+Releasing
+---------
+
+To publish a release, update ``__version__`` in ``cli_helpers/__init__.py`` and
+prepare the corresponding ``CHANGELOG`` entry. Create and publish a GitHub
+Release using the tag ``v<version>`` (for example, ``v2.15.8``). The
+``.github/workflows/release.yml`` workflow checks that the tag matches the
+package version, builds and validates the distributions, then publishes them
+to PyPI.
+
+The repository must be configured as a `PyPI trusted publisher
+<https://docs.pypi.org/trusted-publishers/using-a-publisher/>`_ for the
+``release.yml`` workflow and the GitHub Actions environment named ``pypi``.
 
 
 Running the Tests
@@ -86,7 +98,7 @@ of these checks, install ``black`` and apply style fixes:
 
 ::
 
-    $ pip install black
+    $ uv pip install black
     $ black .
 
 Then commit and push the fixes.
@@ -96,7 +108,7 @@ using the ``pre-commit`` hooks available in this repo:
 
 ::
 
-    $ pip install pre-commit
+    $ uv pip install pre-commit
     $ pre-commit install
 
 Git blame
