@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-(To be filled).
+- Keep truncated fields within the requested width when fewer than three characters fit.
 
 ## Version 2.16.0
 
