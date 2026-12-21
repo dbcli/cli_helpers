@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-(Add items here).
 - Move package metadata and tool settings to PEP 621 `pyproject.toml`.
 - Derive package versions from Git tags with setuptools-scm.
 - Support Python 3.11 through 3.15.
