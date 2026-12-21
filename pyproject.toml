@@ -54,7 +54,13 @@ source = ["cli_helpers"]
 omit = ["cli_helpers/packages/*.py"]
 
 [tool.check-manifest]
-ignore = [".github*", ".gitignore", "AGENTS.md", "cli_helpers/_version.py"]
+ignore = [
+    ".github*",
+    ".gitignore",
+    "AGENTS.md",
+    "TODO.md",
+    "cli_helpers/_version.py",
+]
 
 [tool.tox]
 requires = ["tox>=4.20"]
