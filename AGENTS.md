@@ -16,9 +16,8 @@ configuration helpers and adapters for pretty-printing tabular output.
 │   └── tabular_output/                # table and tabular output adapters
 ├── tests/                             # pytest test suite
 ├── docs/                              # Sphinx documentation
-├── pyproject.toml                     # build system and project/tool metadata
+├── pyproject.toml                     # build system, project, and tool configuration
 ├── MANIFEST.in                        # source-distribution file rules
-├── tox.ini                            # test environments
 ├── requirements-dev.txt               # development dependencies
 ├── tasks.py                           # development commands
 └── CONTRIBUTING.rst                   # contributor setup and workflow
@@ -124,4 +123,3 @@ the exact commands and results.
 - `CONTRIBUTING.rst`
 - `README.rst`
 - `pyproject.toml`
-- `tox.ini`
