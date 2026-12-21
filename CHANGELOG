@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Keep truncated fields within the requested width when fewer than three characters fit.
+- Keep the text prefix when a field is too narrow for both text and an ellipsis.
 
 ## Version 2.16.0
 

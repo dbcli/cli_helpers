@@ -57,11 +57,12 @@ def test_truncate_string():
     assert utils.truncate_string(str_val, 10, skip_multiline_string=True) == str_val
 
 
-def test_truncate_string_shorter_than_ellipsis():
+def test_truncate_string_when_ellipsis_cannot_fit_with_a_prefix():
     assert utils.truncate_string("abcdef", 0) == ""
-    assert utils.truncate_string("abcdef", 1) == "."
-    assert utils.truncate_string("abcdef", 2) == ".."
-    assert utils.truncate_string("abcdef", 3) == "..."
+    assert utils.truncate_string("abcdef", 1) == "a"
+    assert utils.truncate_string("abcdef", 2) == "ab"
+    assert utils.truncate_string("abcdef", 3) == "abc"
+    assert utils.truncate_string("abcdef", 4) == "a..."
     assert utils.truncate_string("ab", 2) == "ab"
 
 
