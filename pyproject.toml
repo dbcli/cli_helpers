@@ -55,3 +55,72 @@ omit = ["cli_helpers/packages/*.py"]
 
 [tool.check-manifest]
 ignore = [".github*", ".gitignore", "AGENTS.md", "cli_helpers/_version.py"]
+
+[tool.tox]
+requires = ["tox>=4.20"]
+env_list = [
+    "cov-init",
+    "py311",
+    "py312",
+    "py313",
+    "py314",
+    "py315",
+    "noextras",
+    "docs",
+    "packaging",
+    "cov-report",
+]
+
+[tool.tox.env_run_base]
+pass_env = ["CI", "CODECOV"]
+allowlist_externals = ["bash", "make", "uv"]
+set_env = { PYTHONPATH = "{tox_root}:{tox_root}/cli_helpers", COVERAGE_FILE = ".coverage.{env_name}" }
+deps = ["-r{tox_root}/requirements-dev.txt"]
+commands = [
+    ["pytest", "--cov-report=", "--cov=cli_helpers"],
+    ["coverage", "report"],
+    [
+        "bash",
+        "-c",
+        'if [ -n "$CODECOV" ]; then {envbindir}/coverage xml && {envbindir}/codecov; fi',
+    ],
+]
+
+# Pytest requires Pygments, so check the package's optional imports directly.
+[tool.tox.env.noextras]
+commands = [
+    ["uv", "pip", "uninstall", "--python", "{envpython}", "Pygments"],
+    [
+        "python",
+        "-c",
+        "from cli_helpers.compat import HAS_PYGMENTS; from cli_helpers.tabular_output.output_formatter import TabularOutputFormatter; assert not HAS_PYGMENTS",
+    ],
+]
+
+[tool.tox.env.docs]
+change_dir = "docs"
+deps = ["sphinx"]
+allowlist_externals = ["make"]
+commands = [["make", "clean"], ["make", "html"], ["make", "linkcheck"]]
+
+[tool.tox.env.packaging]
+deps = [
+    "check-manifest",
+    "readme_renderer[md]",
+    "-r{tox_root}/requirements-dev.txt",
+]
+commands = [
+    ["check-manifest"],
+    ["python", "-m", "build"],
+    ["twine", "check", "dist/*"],
+]
+
+[tool.tox.env.cov-init]
+set_env = { COVERAGE_FILE = ".coverage" }
+deps = ["coverage"]
+commands = [["coverage", "erase"]]
+
+[tool.tox.env.cov-report]
+set_env = { COVERAGE_FILE = ".coverage" }
+deps = ["coverage"]
+commands = [["coverage", "combine"], ["coverage", "report"]]
