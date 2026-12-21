@@ -58,12 +58,12 @@ Ready to contribute? Here's how to set up CLI Helpers for local development.
 Releasing
 ---------
 
-To publish a release, update ``__version__`` in ``cli_helpers/__init__.py`` and
-prepare the corresponding ``CHANGELOG`` entry. Create and publish a GitHub
-Release using the tag ``v<version>`` (for example, ``v2.15.8``). The
-``.github/workflows/release.yml`` workflow checks that the tag matches the
-package version, builds and validates the distributions, then publishes them
-to PyPI.
+To publish a release, prepare the corresponding ``CHANGELOG`` entry and create
+a GitHub Release using the tag ``v<version>`` (for example, ``v2.16.0``).
+``setuptools-scm`` derives the package version from that tag. The
+``.github/workflows/release.yml`` workflow checks the built package version
+against the release tag, validates the distributions, then publishes them to
+PyPI.
 
 The repository must be configured as a `PyPI trusted publisher
 <https://docs.pypi.org/trusted-publishers/using-a-publisher/>`_ for the
@@ -78,8 +78,8 @@ hasn't broken any existing functionality. To run the tests, just type in::
 
     $ pytest
 
-CLI Helpers supports Python 3.6+. You can test against multiple versions of
-Python by running::
+CLI Helpers supports Python 3.11 through 3.15. You can test against all
+supported versions of Python by running::
 
     $ tox
 

@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
@@ -22,25 +24,41 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Build distributions
+        run: uv build
+
       - name: Verify release tag
         run: |
           python - <<'PY'
           import os
+          from pathlib import Path
+          from zipfile import ZipFile
 
-          from cli_helpers import __version__
+          wheels = list(Path("dist").glob("*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit("Expected exactly one wheel in dist/")
 
-          expected_tag = "v{}".format(__version__)
+          with ZipFile(wheels[0]) as wheel:
+              metadata_path = next(
+                  name for name in wheel.namelist()
+                  if name.endswith(".dist-info/METADATA")
+              )
+              metadata = wheel.read(metadata_path).decode()
+
+          version = next(
+              line.removeprefix("Version: ")
+              for line in metadata.splitlines()
+              if line.startswith("Version: ")
+          )
+          expected_tag = "v{}".format(version)
           actual_tag = os.environ["GITHUB_REF_NAME"]
           if actual_tag != expected_tag:
               raise SystemExit(
                   "Release tag {} does not match package version {}".format(
-                      actual_tag, expected_tag
+                      actual_tag, version
                   )
               )
           PY
-
-      - name: Build distributions
-        run: uv build
 
       - name: Check distributions
         run: uvx twine check dist/*

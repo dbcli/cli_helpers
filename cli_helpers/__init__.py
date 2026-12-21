@@ -1,1 +1,1 @@
-__version__ = "2.16.0"
+from ._version import version as __version__

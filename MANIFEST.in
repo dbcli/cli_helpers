@@ -8,3 +8,5 @@ recursive-include docs Makefile
 recursive-include tests *.py
 include tests/config_data/*
 exclude .pre-commit-config.yaml .git-blame-ignore-revs
+exclude .gitignore AGENTS.md
+prune .github

@@ -1,3 +1,57 @@
 [build-system]
-requires = ["setuptools>=40.8.0", "wheel"]
+requires = ["setuptools>=77", "setuptools-scm>=8", "wheel"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "cli_helpers"
+dynamic = ["version"]
+authors = [{ name = "dbcli", email = "thomas@roten.us" }]
+description = "Helpers for building command-line apps"
+readme = "README.rst"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "AUTHORS"]
+requires-python = ">=3.11"
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: Unix",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Terminals :: Terminal Emulators/X Terminals",
+]
+dependencies = [
+    "configobj >=5.0.5",
+    "tabulate[widechars] ~=0.10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/dbcli/cli_helpers"
+
+[project.optional-dependencies]
+styles = ["Pygments >=1.6"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools_scm]
+version_file = "cli_helpers/_version.py"
+
+[tool.setuptools.packages.find]
+exclude = ["docs*", "tests*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["cli_helpers"]
+omit = ["cli_helpers/packages/*.py"]
+
+[tool.check-manifest]
+ignore = [".github*", ".gitignore", "AGENTS.md", "cli_helpers/_version.py"]
