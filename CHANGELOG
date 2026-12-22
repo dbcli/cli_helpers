@@ -6,6 +6,7 @@
 - Derive package versions from Git tags with setuptools-scm.
 - Support Python 3.11 through 3.15.
 - Move tox test configuration into `pyproject.toml` (internal).
+- Preserve iterator rows when aligning decimals or quoting whitespace.
 
 ## Version 2.16.0
 
