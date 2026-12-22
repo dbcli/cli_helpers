@@ -3,7 +3,6 @@
 
 from __future__ import unicode_literals
 from collections import namedtuple
-from collections.abc import Iterator
 
 from cli_helpers.compat import (
     text_type,
@@ -12,7 +11,7 @@ from cli_helpers.compat import (
     float_types,
     zip_longest,
 )
-from cli_helpers.utils import unique_items
+from cli_helpers.utils import materialize_rows, unique_items
 from . import (
     delimited_output_adapter,
     vertical_table_adapter,
@@ -166,7 +165,7 @@ class TabularOutputFormatter(object):
         fkwargs = fkwargs.copy()
         fkwargs.update(kwargs)
         if column_types is None:
-            data = [list(row) if isinstance(row, Iterator) else row for row in data]
+            data = materialize_rows(data)
             column_types = self._get_column_types(data)
         for f in unique_items(preprocessors + _preprocessors):
             data, headers = f(data, headers, column_types=column_types, **fkwargs)

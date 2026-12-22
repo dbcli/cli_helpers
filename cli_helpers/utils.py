@@ -4,6 +4,7 @@
 import binascii
 import os
 import re
+from collections.abc import Iterator
 from functools import lru_cache
 from typing import Dict, Tuple, Union
 
@@ -19,6 +20,11 @@ from cli_helpers.compat import (
     TerminalTrueColorFormatter,
     StringIO,
 )
+
+
+def materialize_rows(data):
+    """Keep rows available for multiple passes without copying reusable rows."""
+    return [list(row) if isinstance(row, Iterator) else row for row in data]
 
 
 def bytes_to_string(b):

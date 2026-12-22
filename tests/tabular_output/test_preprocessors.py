@@ -108,13 +108,14 @@ def test_bytes_to_string():
     assert expected == (list(results[0]), results[1])
 
 
-def test_align_decimals():
+@pytest.mark.parametrize("row_type", [list, iter])
+def test_align_decimals(row_type):
     """Test the align_decimals() function."""
     data = [[Decimal("200"), Decimal("1")], [Decimal("1.00002"), Decimal("1.0")]]
     headers = ["num1", "num2"]
     column_types = (float, float)
     expected = ([["200", "1"], ["  1.00002", "1.0"]], ["num1", "num2"])
-    results = align_decimals(data, headers, column_types=column_types)
+    results = align_decimals(map(row_type, data), headers, column_types=column_types)
 
     assert expected == (list(results[0]), results[1])
 
@@ -178,12 +179,13 @@ def test_align_decimals_non_decimals():
     assert expected == (list(results[0]), results[1])
 
 
-def test_quote_whitespaces():
+@pytest.mark.parametrize("row_type", [list, iter])
+def test_quote_whitespaces(row_type):
     """Test the quote_whitespaces() function."""
     data = [["  before", "after  "], ["  both  ", "none"]]
     headers = ["h1", "h2"]
     expected = ([["'  before'", "'after  '"], ["'  both  '", "'none'"]], ["h1", "h2"])
-    results = quote_whitespaces(data, headers)
+    results = quote_whitespaces(map(row_type, data), headers)
 
     assert expected == (list(results[0]), results[1])
 
