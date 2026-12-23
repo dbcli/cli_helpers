@@ -6,6 +6,7 @@
 - Remove obsolete Python 2 compatibility code (internal).
 - Test and document Linux, macOS, and Windows support (internal).
 - Align decimals and quote whitespace in rows without column headers.
+- Accept iterable column types when aligning decimals and formatting numbers.
 
 ## Version 3.0.1
 

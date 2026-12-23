@@ -206,6 +206,11 @@ def align_decimals(data, headers, column_types=(), **_):
     if not isinstance(headers, Sequence):
         headers = list(headers)
 
+    if column_types is not None and not isinstance(column_types, Sequence):
+        column_types = list(column_types)
+    if not column_types:
+        return iter(data), headers
+
     pointpos = {}
     data = utils.materialize_rows(data)
     for row in data:
@@ -368,7 +373,11 @@ def format_numbers(
     :rtype: tuple
 
     """
-    if (integer_format is None and float_format is None) or not column_types:
+    if integer_format is None and float_format is None:
+        return iter(data), headers
+    if column_types is not None and not isinstance(column_types, Sequence):
+        column_types = list(column_types)
+    if not column_types:
         return iter(data), headers
 
     def _format_number(field, column_type):

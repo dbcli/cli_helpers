@@ -3,6 +3,7 @@
 
 from __future__ import unicode_literals
 from collections import namedtuple
+from collections.abc import Sequence
 
 from cli_helpers.compat import (
     text_type,
@@ -149,6 +150,7 @@ class TabularOutputFormatter(object):
             :class:`TabularOutputFormatter` object has a default format set).
         :param tuple preprocessors: Additional preprocessors to call before
                                     any formatter preprocessors.
+        :param iterable column_types: Column types, inferred from the data if omitted.
         :param \*\*kwargs: Optional arguments for this call to the formatter.
         :return: An iterator of formatted strings for built-in formats, or the
                  return value of the registered handler for custom formats.
@@ -165,6 +167,9 @@ class TabularOutputFormatter(object):
         if column_types is None:
             data = materialize_rows(data)
             column_types = self._get_column_types(data)
+        elif not isinstance(column_types, Sequence):
+            # Each preprocessor and the formatter need the same column types.
+            column_types = list(column_types)
         for f in unique_items(preprocessors + _preprocessors):
             data, headers = f(data, headers, column_types=column_types, **fkwargs)
         return formatter(list(data), headers, column_types=column_types, **fkwargs)
