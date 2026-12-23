@@ -6,6 +6,8 @@
 
 ## Version 3.0.0
 
+(released on 2026-12-23)
+
 This version raises the major: dropping Python support below version 3.11 is a potentially breaking change. The downstream projects will have to choose their pinning strategy accordingly.
 
 - Move package metadata and tool settings to PEP 621 `pyproject.toml`.
