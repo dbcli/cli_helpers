@@ -34,7 +34,7 @@ jobs:
         run: uv venv --python ${{ matrix.python-version }}
 
       - name: Install development dependencies
-        run: uv pip install --python .venv/bin/python -r requirements-dev.txt
+        run: uv pip install --python .venv/bin/python --group dev
 
       - name: Install package
         run: uv pip install --python .venv/bin/python --editable .
@@ -90,7 +90,7 @@ jobs:
         run: uv venv --python 3.11
 
       - name: Install documentation dependencies
-        run: uv pip install --python .venv/bin/python -r requirements-dev.txt
+        run: uv pip install --python .venv/bin/python --group dev
 
       - name: Install package
         run: uv pip install --python .venv/bin/python --editable .

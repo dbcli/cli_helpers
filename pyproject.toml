@@ -36,6 +36,22 @@ Homepage = "https://github.com/dbcli/cli_helpers"
 [project.optional-dependencies]
 styles = ["Pygments >=1.6"]
 
+[dependency-groups]
+dev = [
+    "black>=20.8b1",
+    "build",
+    "check-manifest",
+    "codecov~=2.1.13",
+    "coverage~=7.16.2",
+    "Pygments>=1.6",
+    "pytest~=9.1.1",
+    "pytest-cov~=7.1.0",
+    "readme_renderer[md]",
+    "Sphinx>=8.2.0",
+    "tox~=4.64.9",
+    "twine>=6.1.0",
+]
+
 [tool.setuptools]
 include-package-data = true
 
@@ -80,8 +96,8 @@ env_list = [
 [tool.tox.env_run_base]
 pass_env = ["CI", "CODECOV"]
 allowlist_externals = ["bash", "make", "uv"]
+commands_pre = [["uv", "pip", "install", "--python", "{envpython}", "--directory", "{tox_root}", "--group", "dev"]]
 set_env = { PYTHONPATH = "{tox_root}:{tox_root}/cli_helpers", COVERAGE_FILE = ".coverage.{env_name}" }
-deps = ["-r{tox_root}/requirements-dev.txt"]
 commands = [
     ["pytest", "--cov-report=", "--cov=cli_helpers"],
     ["coverage", "report"],
@@ -105,16 +121,10 @@ commands = [
 
 [tool.tox.env.docs]
 change_dir = "docs"
-deps = ["sphinx"]
 allowlist_externals = ["make"]
 commands = [["make", "clean"], ["make", "html"], ["make", "linkcheck"]]
 
 [tool.tox.env.packaging]
-deps = [
-    "check-manifest",
-    "readme_renderer[md]",
-    "-r{tox_root}/requirements-dev.txt",
-]
 commands = [
     ["check-manifest"],
     ["python", "-m", "build"],
@@ -123,10 +133,8 @@ commands = [
 
 [tool.tox.env.cov-init]
 set_env = { COVERAGE_FILE = ".coverage" }
-deps = ["coverage"]
 commands = [["coverage", "erase"]]
 
 [tool.tox.env.cov-report]
 set_env = { COVERAGE_FILE = ".coverage" }
-deps = ["coverage"]
 commands = [["coverage", "combine"], ["coverage", "report"]]

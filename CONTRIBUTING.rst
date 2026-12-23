@@ -34,7 +34,7 @@ Ready to contribute? Here's how to set up CLI Helpers for local development.
 
 5. From within the virtual environment, install the dependencies and development tools::
 
-    $ uv pip install -r requirements-dev.txt
+    $ uv pip install --group dev
     $ uv pip install --editable .
 
 6. Create a branch for your bugfix or feature based off the ``main`` branch::

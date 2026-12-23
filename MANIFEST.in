@@ -1,4 +1,4 @@
-include *.txt *.rst *.py
+include *.rst *.py
 include AUTHORS CHANGELOG LICENSE
 include pyproject.toml
 recursive-include docs *.py
