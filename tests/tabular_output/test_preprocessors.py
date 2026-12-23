@@ -108,15 +108,53 @@ def test_bytes_to_string():
     assert expected == (list(results[0]), results[1])
 
 
-def test_align_decimals():
+@pytest.mark.parametrize("row_type", [list, iter])
+def test_align_decimals(row_type):
     """Test the align_decimals() function."""
     data = [[Decimal("200"), Decimal("1")], [Decimal("1.00002"), Decimal("1.0")]]
     headers = ["num1", "num2"]
     column_types = (float, float)
     expected = ([["200", "1"], ["  1.00002", "1.0"]], ["num1", "num2"])
-    results = align_decimals(data, headers, column_types=column_types)
+    results = align_decimals(map(row_type, data), headers, column_types=column_types)
 
     assert expected == (list(results[0]), results[1])
+
+
+@pytest.mark.parametrize(
+    "preprocess, rows, headers, options, expected",
+    [
+        (
+            align_decimals,
+            [(2.5,), (123.5,)],
+            ("value",),
+            {"column_types": (float,)},
+            [["  2.5"], ["123.5"]],
+        ),
+        (
+            quote_whitespaces,
+            [(" a ",), ("b",)],
+            ("label",),
+            {},
+            [["' a '"], ["'b'"]],
+        ),
+        (
+            format_timestamps,
+            [("2026-01-01",), ("not a date",)],
+            ("stamp",),
+            {"column_date_formats": {"stamp": "%Y"}},
+            [["2026"], ["not a date"]],
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "header_factory", [iter, lambda names: dict.fromkeys(names).keys()]
+)
+def test_preprocessors_accept_non_sequence_header_iterables(
+    preprocess, rows, headers, options, expected, header_factory
+):
+    data, result_headers = preprocess(iter(rows), header_factory(headers), **options)
+    assert list(data) == expected
+    assert tuple(result_headers) == headers
 
 
 def test_align_decimals_empty_result():
@@ -141,12 +179,13 @@ def test_align_decimals_non_decimals():
     assert expected == (list(results[0]), results[1])
 
 
-def test_quote_whitespaces():
+@pytest.mark.parametrize("row_type", [list, iter])
+def test_quote_whitespaces(row_type):
     """Test the quote_whitespaces() function."""
     data = [["  before", "after  "], ["  both  ", "none"]]
     headers = ["h1", "h2"]
     expected = ([["'  before'", "'after  '"], ["'  both  '", "'none'"]], ["h1", "h2"])
-    results = quote_whitespaces(data, headers)
+    results = quote_whitespaces(map(row_type, data), headers)
 
     assert expected == (list(results[0]), results[1])
 

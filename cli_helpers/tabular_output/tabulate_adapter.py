@@ -23,7 +23,6 @@ from .preprocessors import (
 
 import tabulate
 
-
 tabulate.MIN_PADDING = 0
 
 tabulate._table_formats["psql_unicode"] = tabulate.TableFormat(
@@ -152,6 +151,9 @@ default_kwargs = {
 }
 headless_formats = ("minimal",)
 
+# The unstyled table formats, saved before a style is applied to them.
+_unstyled_table_formats = {}
+
 
 def has_new_preserve_whitespace_arg():
     return version_as_tuple(tabulate.__version__) >= (0, 10, 0)
@@ -184,7 +186,8 @@ def style_output_table(format_name=""):
         .. NOTE::
             This requires the `Pygments <http://pygments.org/>`_ library to
             be installed. You can install it with CLI Helpers as an extra::
-                $ pip install cli_helpers[styles]
+
+                $ uv pip install cli_helpers[styles]
 
         Example usage::
 
@@ -240,9 +243,13 @@ def style_output_table(format_name=""):
                     )
                 return elt
 
-            srcfmt = tabulate._table_formats[format_name]
+            srcfmt = _unstyled_table_formats.setdefault(
+                format_name, tabulate._table_formats[format_name]
+            )
             newfmt = tabulate.TableFormat(*(addColorInElt(val) for val in srcfmt))
             tabulate._table_formats[format_name] = newfmt
+        elif format_name in _unstyled_table_formats:
+            tabulate._table_formats[format_name] = _unstyled_table_formats[format_name]
 
         return iter(data), headers
 

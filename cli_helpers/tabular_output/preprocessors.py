@@ -2,7 +2,7 @@
 """These preprocessor functions are used to process data prior to output."""
 
 import string
-from collections.abc import Iterator
+from collections.abc import Sequence
 from datetime import datetime
 
 from cli_helpers import utils
@@ -203,8 +203,11 @@ def align_decimals(data, headers, column_types=(), **_):
     :rtype: tuple
 
     """
+    if not isinstance(headers, Sequence):
+        headers = list(headers)
+
     pointpos = len(headers) * [0]
-    data = list(data)
+    data = utils.materialize_rows(data)
     for row in data:
         for i, v in enumerate(row):
             if column_types[i] is float and type(v) in float_types:
@@ -244,9 +247,12 @@ def quote_whitespaces(data, headers, quotestyle="'", **_):
     :rtype: tuple
 
     """
+    if not isinstance(headers, Sequence):
+        headers = list(headers)
+
     whitespace = tuple(string.whitespace)
     quote = len(headers) * [False]
-    data = list(data)
+    data = utils.materialize_rows(data)
     for row in data:
         for i, v in enumerate(row):
             v = text_type(v)
@@ -282,7 +288,8 @@ def style_output(
     .. NOTE::
         This requires the `Pygments <http://pygments.org/>`_ library to
         be installed. You can install it with CLI Helpers as an extra::
-            $ pip install cli_helpers[styles]
+
+            $ uv pip install cli_helpers[styles]
 
     Example usage::
 
@@ -398,7 +405,7 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
     if column_date_formats is None:
         return iter(data), headers
 
-    if isinstance(headers, Iterator):
+    if not isinstance(headers, Sequence):
         headers = list(headers)
 
     def _format_timestamp(value, name, column_date_formats):

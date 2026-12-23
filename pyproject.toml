@@ -1,0 +1,140 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm>=8", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cli_helpers"
+dynamic = ["version"]
+authors = [{ name = "dbcli", email = "thomas@roten.us" }]
+description = "Helpers for building command-line apps"
+readme = "README.rst"
+license = "BSD-3-Clause"
+license-files = ["LICENSE", "AUTHORS"]
+requires-python = ">=3.11"
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: Unix",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Terminals :: Terminal Emulators/X Terminals",
+]
+dependencies = [
+    "configobj >=5.0.5",
+    "tabulate[widechars] ~=0.10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/dbcli/cli_helpers"
+
+[project.optional-dependencies]
+styles = ["Pygments >=1.6"]
+
+[dependency-groups]
+dev = [
+    "black>=20.8b1",
+    "build",
+    "check-manifest",
+    "codecov~=2.1.13",
+    "coverage~=7.16.2",
+    "Pygments>=1.6",
+    "pytest~=9.1.1",
+    "pytest-cov~=7.1.0",
+    "readme_renderer[md]",
+    "Sphinx>=8.2.0",
+    "tox~=4.64.9",
+    "twine>=6.1.0",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools_scm]
+version_file = "cli_helpers/_version.py"
+
+[tool.setuptools.packages.find]
+exclude = ["docs*", "tests*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["cli_helpers"]
+omit = ["cli_helpers/packages/*.py"]
+
+[tool.check-manifest]
+ignore = [
+    ".github*",
+    ".gitignore",
+    "AGENTS.md",
+    "TODO.md",
+    "cli_helpers/_version.py",
+]
+
+[tool.tox]
+requires = ["tox>=4.20"]
+env_list = [
+    "cov-init",
+    "py311",
+    "py312",
+    "py313",
+    "py314",
+    "py315",
+    "noextras",
+    "docs",
+    "packaging",
+    "cov-report",
+]
+
+[tool.tox.env_run_base]
+pass_env = ["CI", "CODECOV"]
+allowlist_externals = ["bash", "make", "uv"]
+commands_pre = [["uv", "pip", "install", "--python", "{envpython}", "--directory", "{tox_root}", "--group", "dev"]]
+set_env = { PYTHONPATH = "{tox_root}:{tox_root}/cli_helpers", COVERAGE_FILE = ".coverage.{env_name}" }
+commands = [
+    ["pytest", "--cov-report=", "--cov=cli_helpers"],
+    ["coverage", "report"],
+    [
+        "bash",
+        "-c",
+        'if [ -n "$CODECOV" ]; then {envbindir}/coverage xml && {envbindir}/codecov; fi',
+    ],
+]
+
+# Pytest requires Pygments, so check the package's optional imports directly.
+[tool.tox.env.noextras]
+commands = [
+    ["uv", "pip", "uninstall", "--python", "{envpython}", "Pygments"],
+    [
+        "python",
+        "-c",
+        "from cli_helpers.compat import HAS_PYGMENTS; from cli_helpers.tabular_output.output_formatter import TabularOutputFormatter; assert not HAS_PYGMENTS",
+    ],
+]
+
+[tool.tox.env.docs]
+change_dir = "docs"
+allowlist_externals = ["make"]
+commands = [["make", "clean"], ["make", "html"], ["make", "linkcheck"]]
+
+[tool.tox.env.packaging]
+commands = [
+    ["check-manifest"],
+    ["python", "-m", "build"],
+    ["twine", "check", "dist/*"],
+]
+
+[tool.tox.env.cov-init]
+set_env = { COVERAGE_FILE = ".coverage" }
+commands = [["coverage", "erase"]]
+
+[tool.tox.env.cov-report]
+set_env = { COVERAGE_FILE = ".coverage" }
+commands = [["coverage", "combine"], ["coverage", "report"]]

@@ -71,11 +71,10 @@ def vertical_table(
         header + " " * (header_len - width)
         for header, width in zip(headers, header_widths)
     ]
-    formatted_rows = [_format_row(padded_headers, row) for row in data]
-
-    output = []
-    for i, result in enumerate(formatted_rows):
-        yield _get_separator(i, sep_title, sep_character, sep_length) + result
+    for i, row in enumerate(data):
+        yield _get_separator(i, sep_title, sep_character, sep_length) + _format_row(
+            padded_headers, row
+        )
 
 
 def adapter(data, headers, **kwargs):
