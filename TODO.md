@@ -24,15 +24,17 @@ GitHub Action version bumps.
 
 ### Development dependencies and uv
 
-- mycli: [#1246](https://github.com/dbcli/mycli/pull/1246) removed
-  `requirements-dev.txt` in favor of pyproject dependencies and uv;
+- mycli: [#1246](https://github.com/dbcli/mycli/pull/1246) replaced its
+  standalone development requirements file with pyproject dependencies and uv;
   [#2055](https://github.com/dbcli/mycli/pull/2055) removed duplicate dev
   dependencies; [#2294](https://github.com/dbcli/mycli/pull/2294) ensured tox
   uses the external uv executable.
-- CLI Helpers: CI and contributor instructions already use uv, but
-  `requirements-dev.txt` remains and tox's default installation is
-  tox-managed. mycli does not currently commit `uv.lock`, so a lockfile is not
-  assumed to be required.
+- CLI Helpers: development dependencies are in the non-published `dev`
+  dependency group, installed by uv in CI, contributor setup, and tox; this
+  replaces the standalone requirements file and tox-managed dependency
+  installation.
+  mycli does not currently commit `uv.lock`, so a lockfile is not assumed to be
+  required.
 
 ### Tool configuration
 
@@ -40,12 +42,14 @@ GitHub Action version bumps.
   config into native pyproject tables; [#1743](https://github.com/dbcli/mycli/pull/1743)
   moved coverage config; [#1790](https://github.com/dbcli/mycli/pull/1790)
   sorted coverage output by missed lines.
-- CLI Helpers: pytest and coverage are already configured in pyproject. The
-  tox migration is in progress on `j-bennet/tox-pyproject`; coverage sorting
-  remains a small follow-up. The Python matrix, no-extras, and packaging
-  environments pass through the new config. The docs HTML build passes, while
-  `linkcheck` still fails on a Bitbucket 410 and a DNS failure for the old
-  Click documentation host.
+- CLI Helpers: pytest, coverage, and tox configuration are in `pyproject.toml`.
+  The tox migration was completed in
+  [dbcli/cli_helpers#145](https://github.com/dbcli/cli_helpers/pull/145);
+  `tox.ini` was removed. The Python matrix, no-extras, and packaging
+  environments pass through the native configuration. The docs HTML build
+  passes, while `linkcheck` has external failures for a Bitbucket 410 and a DNS
+  failure for the old Click documentation host. Sorting coverage output by
+  missed lines remains a small follow-up.
 
 ### Formatting, linting, and imports
 
@@ -108,24 +112,7 @@ are not assumed to apply here.
 
 ## Port plan
 
-1. **Finish the current tox migration.**
-   - Complete and merge `j-bennet/tox-pyproject`.
-   - Keep tox's native TOML configuration, pytest/coverage settings, and
-     documented commands in sync; remove stale `tox.ini` references.
-   - Resolve or separately track the existing external-link failures from
-     `tox -e docs` linkcheck.
-   - Consider `coverage report --sort=Miss` after the migration is merged.
-
-2. **Consolidate development dependencies and uv usage.**
-   - Move development tools from `requirements-dev.txt` into a development
-     dependency group in `pyproject.toml`; prefer a non-published dev group
-     over exposing tooling as a user-facing package extra.
-   - Update tox, GitHub Actions, contributor docs, and packaging manifest rules
-     to install the group with uv, then remove `requirements-dev.txt`.
-   - Keep tox's `uv` executable external to its test environments and verify
-     installs work consistently in local and CI environments.
-
-3. **Restore and document cross-platform support.**
+1. **Restore and document cross-platform support.**
    - Add `macos-latest` and `windows-latest` jobs to
      [tests.yml](./.github/workflows/tests.yml). Keep the full 3.11–3.15 matrix
      on Ubuntu; initially test the minimum and maximum supported Python versions
@@ -141,7 +128,7 @@ are not assumed to apply here.
      in mycli's publish workflow. Keep the universal package build itself on
      one platform.
 
-4. **Adopt Ruff deliberately.**
+2. **Adopt Ruff deliberately.**
    - Add a pinned Ruff dev dependency and pyproject configuration targeting
      Python 3.11.
    - Compare Ruff formatting with the existing Black style; migrate to one
@@ -149,14 +136,14 @@ are not assumed to apply here.
    - Enable a small lint rule set in CI, then add import sorting if it produces
      useful changes without an unnecessary relative-import rewrite.
 
-5. **Evaluate static typing.**
+3. **Evaluate static typing.**
    - Measure the current annotation/type-check baseline for public modules.
    - If the baseline is practical, add mypy configuration, a tox environment,
      and a CI check. Gate releases on it only after the check is stable.
    - Add `py.typed` only if CLI Helpers intends to advertise inline typing as a
      supported public API.
 
-6. **Improve metadata and dependency maintenance.**
+4. **Improve metadata and dependency maintenance.**
    - Add Documentation, Source, Issues, and Changelog URLs under
      `[project.urls]` in [pyproject.toml](./pyproject.toml).
    - Run `uv audit` against CLI Helpers' own dependency set and address

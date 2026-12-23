@@ -18,7 +18,6 @@ configuration helpers and adapters for pretty-printing tabular output.
 ├── docs/                              # Sphinx documentation
 ├── pyproject.toml                     # build system, project, and tool configuration
 ├── MANIFEST.in                        # source-distribution file rules
-├── requirements-dev.txt               # development dependencies
 ├── tasks.py                           # development commands
 └── CONTRIBUTING.rst                   # contributor setup and workflow
 ```
@@ -31,7 +30,7 @@ This project supports Python 3.11 through 3.15. Use a virtual environment and in
 the development dependencies with:
 
 ```bash
-uv pip install -r requirements-dev.txt
+uv pip install --group dev
 uv pip install --editable .
 ```
 
