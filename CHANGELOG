@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Apply the table separator style once instead of again on every call, and not to unstyled output.
+- Show how to consume formatted lines in the quickstart and correct the example output (#36).
 
 ## Version 3.0.0
 
