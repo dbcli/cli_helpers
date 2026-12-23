@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-(Placeholder for future changes).
+- Show how to consume formatted lines in the quickstart and correct the example output (#36).
 
 ## Version 3.0.0
 
