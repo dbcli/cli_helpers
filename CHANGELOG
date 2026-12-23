@@ -5,6 +5,7 @@
 - Move development tools into a uv-managed dependency group (internal).
 - Apply the table separator style once instead of again on every call, and not to unstyled output.
 - Show how to consume formatted lines in the quickstart and correct the example output (#36).
+- Write `Decimal` values exactly in the `jsonl` formats instead of rounding them to floats, and write NaN and Infinity as `null` so the output is valid JSON.
 
 ## Version 3.0.0
 
