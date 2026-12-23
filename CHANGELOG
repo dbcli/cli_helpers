@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## Version 3.0.1
+
 - Move development tools into a uv-managed dependency group (internal).
 - Apply the table separator style once instead of again on every call, and not to unstyled output.
 - Show how to consume formatted lines in the quickstart and correct the example output (#36).
@@ -37,7 +39,7 @@ This version raises the major: dropping Python support below version 3.11 is a p
 - Fix the quickstart examples for formatter options and iterable inputs.
 - Write values that JSON can't represent, such as datetimes and UUIDs, as strings in the `jsonl` formats instead of failing.
 - Document the formatter's iterator output and fix the API examples.
-	
+
 ## Version 2.15.6
 
 (released on 2026-12-01)
@@ -69,7 +71,7 @@ This version raises the major: dropping Python support below version 3.11 is a p
 - Align vertical table headers containing wide or combining characters.
 - Target Python 3.11 in pre-commit configuration.
 - Update `pytest` to 9.1.1, and other dev requirements.
-	
+
 ## Version 2.15.1
 
 (released on 2026-07-25)
