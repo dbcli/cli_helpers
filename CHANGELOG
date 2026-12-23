@@ -15,6 +15,7 @@ This version raises the major: dropping Python support below version 3.11 is a p
 - Support Python 3.11 through 3.15.
 - Move tox test configuration into `pyproject.toml` (internal).
 - Preserve iterator rows when aligning decimals or quoting whitespace.
+- Apply the table separator style once instead of again on every call, and not to unstyled output.
 
 ## Version 2.16.0
 
