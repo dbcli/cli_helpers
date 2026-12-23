@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Apply column date formats to native date, time and datetime values returned by database drivers.
+
 ## Version 3.0.1
 
 - Move development tools into a uv-managed dependency group (internal).
