@@ -78,8 +78,10 @@ hasn't broken any existing functionality. To run the tests, just type in::
 
     $ pytest
 
-CLI Helpers supports Python 3.11 through 3.15. You can test against all
-supported versions of Python by running::
+CLI Helpers supports Python 3.11 through 3.15 on Linux, macOS, and Windows.
+CI tests every supported Python version on Linux and the minimum and maximum
+versions on macOS and Windows. You can test against all supported versions of
+Python locally by running::
 
     $ tox
 
