@@ -115,10 +115,10 @@ are not assumed to apply here.
 1. **Adopt Ruff deliberately.**
    - Add a pinned Ruff dev dependency and pyproject configuration targeting
      Python 3.11.
-   - Compare Ruff formatting with the existing Black style; migrate to one
-     formatter and remove the redundant hook.
-   - Enable a small lint rule set in CI, then add import sorting if it produces
-     useful changes without an unnecessary relative-import rewrite.
+   - Compare Ruff formatting with Black. When switching, remove the Black hook
+     and add Ruff formatting and lint checks to CI.
+   - Start with a small lint rule set; add import sorting if it produces useful
+     changes without an unnecessary relative-import rewrite.
 
 2. **Evaluate static typing.**
    - Measure the current annotation/type-check baseline for public modules.
