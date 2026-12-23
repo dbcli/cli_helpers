@@ -3,8 +3,26 @@ name: Tests
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'AGENTS.md'
+      - 'AUTHORS'
+      - 'CHANGELOG'
+      - 'CONTRIBUTING.rst'
+      - 'docs/**'
+      - 'LICENSE'
+      - 'README.rst'
+      - 'TODO.md'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'AGENTS.md'
+      - 'AUTHORS'
+      - 'CHANGELOG'
+      - 'CONTRIBUTING.rst'
+      - 'docs/**'
+      - 'LICENSE'
+      - 'README.rst'
+      - 'TODO.md'
 
 permissions:
   contents: read
