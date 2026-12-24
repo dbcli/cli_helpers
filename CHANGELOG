@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align decimals and quote whitespace in rows without column headers.
+
 ## Version 3.0.1
 
 - Move development tools into a uv-managed dependency group (internal).
