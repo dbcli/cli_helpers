@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Test and document Linux, macOS, and Windows support.
 - Align decimals and quote whitespace in rows without column headers.
 
 ## Version 3.0.1

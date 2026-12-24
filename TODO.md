@@ -19,8 +19,7 @@ GitHub Action version bumps.
 - CLI Helpers: PEP 621, setuptools-scm, package discovery, and tag-verified
   publishing were ported in
   [dbcli/cli_helpers#143](https://github.com/dbcli/cli_helpers/pull/143).
-  Metadata currently has only a Homepage URL and advertises Unix; revisit
-  URLs and platform metadata below.
+  Metadata currently has only a Homepage URL; revisit URLs below.
 
 ### Development dependencies and uv
 
@@ -75,9 +74,10 @@ GitHub Action version bumps.
   [#1906](https://github.com/dbcli/mycli/pull/1906) added Windows CI;
   [#1959](https://github.com/dbcli/mycli/pull/1959) required platform tests
   before publishing.
-- CLI Helpers: the requested 3.11–3.15 range and Linux matrix are in place.
-  The full tox matrix passed locally on macOS, but CI currently runs only
-  Ubuntu. The user confirmed that Windows and macOS support are desired.
+- CLI Helpers: CI tests Python 3.11–3.15 on Linux and the minimum and maximum
+  supported versions on macOS and Windows. The README documents those
+  platforms, and package classifiers identify Linux, macOS, and Windows.
+  Release publication is gated on Linux, macOS, and Windows tests.
 
 ### Dependency hygiene
 
@@ -112,38 +112,22 @@ are not assumed to apply here.
 
 ## Port plan
 
-1. **Restore and document cross-platform support.**
-   - Add `macos-latest` and `windows-latest` jobs to
-     [tests.yml](./.github/workflows/tests.yml). Keep the full 3.11–3.15 matrix
-     on Ubuntu; initially test the minimum and maximum supported Python versions
-     on macOS and Windows.
-   - Run the suite on each platform, fix genuine portability issues, and use
-     narrowly scoped test skips only where a behavior is intentionally
-     platform-specific. Do not copy mycli's Windows skip list without evidence.
-   - Once platform coverage passes, change the `Operating System :: Unix`
-     classifier to an accurate cross-platform classifier and document the
-     supported operating systems.
-   - Require those platform tests to pass before release publication in
-     [release.yml](./.github/workflows/release.yml), following the gate pattern
-     in mycli's publish workflow. Keep the universal package build itself on
-     one platform.
-
-2. **Adopt Ruff deliberately.**
+1. **Adopt Ruff deliberately.**
    - Add a pinned Ruff dev dependency and pyproject configuration targeting
      Python 3.11.
-   - Compare Ruff formatting with the existing Black style; migrate to one
-     formatter and remove the redundant hook.
-   - Enable a small lint rule set in CI, then add import sorting if it produces
-     useful changes without an unnecessary relative-import rewrite.
+   - Compare Ruff formatting with Black. When switching, remove the Black hook
+     and add Ruff formatting and lint checks to CI.
+   - Start with a small lint rule set; add import sorting if it produces useful
+     changes without an unnecessary relative-import rewrite.
 
-3. **Evaluate static typing.**
+2. **Evaluate static typing.**
    - Measure the current annotation/type-check baseline for public modules.
    - If the baseline is practical, add mypy configuration, a tox environment,
      and a CI check. Gate releases on it only after the check is stable.
    - Add `py.typed` only if CLI Helpers intends to advertise inline typing as a
      supported public API.
 
-4. **Improve metadata and dependency maintenance.**
+3. **Improve metadata and dependency maintenance.**
    - Add Documentation, Source, Issues, and Changelog URLs under
      `[project.urls]` in [pyproject.toml](./pyproject.toml).
    - Run `uv audit` against CLI Helpers' own dependency set and address
