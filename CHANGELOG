@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Test and document Linux, macOS, and Windows support.
 ## Version 3.0.1
 
 - Move development tools into a uv-managed dependency group (internal).
