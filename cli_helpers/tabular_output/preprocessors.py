@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from datetime import datetime
 
 from cli_helpers import utils
-from cli_helpers.compat import text_type, int_types, float_types, HAS_PYGMENTS, Token
+from cli_helpers.compat import HAS_PYGMENTS, Token, float_types, int_types, text_type
 
 
 def truncate_string(

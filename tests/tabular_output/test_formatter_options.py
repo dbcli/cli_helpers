@@ -5,7 +5,7 @@ from __future__ import unicode_literals
 
 import pytest
 
-from cli_helpers.tabular_output import format_output, TabularOutputFormatter
+from cli_helpers.tabular_output import TabularOutputFormatter, format_output
 
 
 @pytest.fixture

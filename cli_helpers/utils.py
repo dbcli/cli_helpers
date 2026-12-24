@@ -6,19 +6,17 @@ import os
 import re
 from collections.abc import Iterator
 from functools import lru_cache
-from typing import Dict, Tuple, Union
-
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, Tuple, Union
 
 if TYPE_CHECKING:
     from pygments.style import StyleMeta
 
 from cli_helpers.compat import (
-    binary_type,
-    text_type,
+    StringIO,
     Terminal256Formatter,
     TerminalTrueColorFormatter,
-    StringIO,
+    binary_type,
+    text_type,
 )
 
 

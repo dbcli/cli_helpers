@@ -8,6 +8,7 @@ from itertools import chain
 from wcwidth import wcswidth
 
 from cli_helpers.utils import filter_dict_by_key, strip_ansi
+
 from .preprocessors import convert_to_string, override_missing_value, style_output
 
 supported_formats = ("vertical",)

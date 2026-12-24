@@ -3,9 +3,11 @@
 
 from __future__ import unicode_literals
 
-from .preprocessors import bytes_to_string, override_missing_value, convert_to_string
 from itertools import chain
+
 from cli_helpers.utils import replace
+
+from .preprocessors import bytes_to_string, convert_to_string, override_missing_value
 
 supported_formats = ("tsv", "tsv_noheader")
 preprocessors = (override_missing_value, bytes_to_string, convert_to_string)

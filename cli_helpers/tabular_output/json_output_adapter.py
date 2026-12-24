@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """A JSON data output adapter"""
 
+import json
 from decimal import Decimal
 from itertools import chain
-import json
 from math import isfinite
 
 from .preprocessors import bytes_to_string

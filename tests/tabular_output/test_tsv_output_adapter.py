@@ -2,6 +2,7 @@
 """Test the tsv delimited output adapter."""
 
 from __future__ import unicode_literals
+
 from textwrap import dedent
 
 from cli_helpers.tabular_output import tsv_output_adapter

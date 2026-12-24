@@ -2,22 +2,24 @@
 """A generic tabular data output formatter interface."""
 
 from __future__ import unicode_literals
+
 from collections import namedtuple
 
 from cli_helpers.compat import (
-    text_type,
     binary_type,
-    int_types,
     float_types,
+    int_types,
+    text_type,
     zip_longest,
 )
 from cli_helpers.utils import materialize_rows, unique_items
+
 from . import (
     delimited_output_adapter,
-    vertical_table_adapter,
+    json_output_adapter,
     tabulate_adapter,
     tsv_output_adapter,
-    json_output_adapter,
+    vertical_table_adapter,
 )
 
 MISSING_VALUE = "<null>"
