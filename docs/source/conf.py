@@ -103,13 +103,11 @@ html_theme = "alabaster"
 # further.  For a list of options available for each theme, see the
 # documentation.
 
-nav_links = OrderedDict(
-    (
-        ("CLI Helpers at GitHub", "https://github.com/dbcli/cli_helpers"),
-        ("CLI Helpers at PyPI", "https://pypi.org/project/cli_helpers"),
-        ("Issue Tracker", "https://github.com/dbcli/cli_helpers/issues"),
-    )
-)
+nav_links = OrderedDict((
+    ("CLI Helpers at GitHub", "https://github.com/dbcli/cli_helpers"),
+    ("CLI Helpers at PyPI", "https://pypi.org/project/cli_helpers"),
+    ("Issue Tracker", "https://github.com/dbcli/cli_helpers/issues"),
+))
 
 html_theme_options = {
     "description": description,

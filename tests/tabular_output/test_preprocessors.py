@@ -255,10 +255,10 @@ def test_style_output(TwoFiftySixColor):
     # it looks like the control sequences changed after https://github.com/pygments/pygments/pull/3043
     expected_data_new = [
         [
-            "\x1b[38;5;233;48;5;255m观音\x1b[39;49m",
-            "\x1b[38;5;233;48;5;255m2\x1b[39;49m",
+            '\x1b[38;5;233;48;5;255m观音\x1b[39;49m',
+            '\x1b[38;5;233;48;5;255m2\x1b[39;49m',
         ],
-        ["\x1b[38;5;10mΠοσειδῶν\x1b[39m", "\x1b[38;5;10mb\x1b[39m"],
+        ['\x1b[38;5;10mΠοσειδῶν\x1b[39m', '\x1b[38;5;10mb\x1b[39m'],
     ]
     results = style_output(data, headers, style=CliStyle)
 
@@ -294,9 +294,9 @@ def test_style_output_with_newlines(TwoFiftySixColor):
     # it looks like the control sequences changed after https://github.com/pygments/pygments/pull/3043
     expected_data_new = [
         [
-            "\x1b[38;5;233;48;5;255m观音\x1b[39;49m\n\x1b[38;5;233;48;5;255m"
-            "Line2\x1b[39;49m",
-            "\x1b[38;5;233;48;5;255mΠοσειδῶν\x1b[39;49m",
+            '\x1b[38;5;233;48;5;255m观音\x1b[39;49m\n\x1b[38;5;233;48;5;255m'
+            'Line2\x1b[39;49m',
+            '\x1b[38;5;233;48;5;255mΠοσειδῶν\x1b[39;49m',
         ]
     ]
     results = style_output(data, headers, style=CliStyle)
@@ -329,8 +329,8 @@ def test_style_output_custom_tokens(TwoFiftySixColor):
     # Pygments v2.20.0 and later
     # it looks like the control sequences changed after https://github.com/pygments/pygments/pull/3043
     expected_data_new = [
-        ["\x1b[38;5;233;48;5;255m1\x1b[39;49m", "\x1b[38;5;233;48;5;255m2\x1b[39;49m"],
-        ["\x1b[38;5;10ma\x1b[39m", "\x1b[38;5;10mb\x1b[39m"],
+        ['\x1b[38;5;233;48;5;255m1\x1b[39;49m', '\x1b[38;5;233;48;5;255m2\x1b[39;49m'],
+        ['\x1b[38;5;10ma\x1b[39m', '\x1b[38;5;10mb\x1b[39m'],
     ]
 
     output = style_output(
