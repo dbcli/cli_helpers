@@ -81,10 +81,6 @@ line-length = 88
 # existing import groups without a clear benefit.
 select = ["E4", "E7", "E9", "F"]
 
-[tool.ruff.lint.per-file-ignores]
-# The legacy Python 2 branch uses names unavailable to Python 3 static analysis.
-"cli_helpers/compat.py" = ["F821"]
-
 [tool.check-manifest]
 ignore = [
     ".github*",

@@ -61,7 +61,8 @@ GitHub Action version bumps.
   lint rule set. Ruff format replaces Black; Ruff lint and formatting checks
   run in CI and pre-commit. Import sorting is not enabled because its proposed
   changes would reorder relative imports and import groups without enough
-  benefit.
+  benefit. Removed the obsolete Python 2 compatibility branch rather than
+  suppressing its undefined-name lint errors.
 
 ### Python and platform support
 

@@ -351,8 +351,8 @@ def format_numbers(
     """Format numbers according to a format specification.
 
     This uses Python's format specification to format numbers of the following
-    types: :class:`int`, :class:`py2:long` (Python 2), :class:`float`, and
-    :class:`~decimal.Decimal`. See the :ref:`python:formatspec` for more
+    types: :class:`int`, :class:`float`, and :class:`~decimal.Decimal`. See the
+    :ref:`python:formatspec` for more
     information about the format strings.
 
     .. NOTE::

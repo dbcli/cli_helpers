@@ -353,7 +353,7 @@ def test_all_text_type(extra_kwargs):
         for row in output_formatter.format_output(
             iter(data), headers, format_name=format_name, **extra_kwargs
         ):
-            assert isinstance(row, text_type), "not unicode for {}".format(format_name)
+            assert isinstance(row, text_type), "not text for {}".format(format_name)
 
 
 @pytest.mark.parametrize(
