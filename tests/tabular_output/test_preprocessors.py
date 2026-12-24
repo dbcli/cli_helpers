@@ -429,7 +429,7 @@ def test_enforce_iterable():
     for name, preprocessor in preprocessors:
         preprocessed = preprocessor(zip(loremipsum), ["lorem"], column_types=(str,))
         try:
-            first = next(preprocessed[0])
+            next(preprocessed[0])
         except StopIteration:
             assert False, "{} gives no output with iterator data".format(name)
         except TypeError:

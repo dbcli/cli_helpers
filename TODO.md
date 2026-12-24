@@ -57,9 +57,12 @@ GitHub Action version bumps.
   lint checks; [#1224](https://github.com/dbcli/mycli/pull/1224) used Ruff for
   import sorting; [#2353](https://github.com/dbcli/mycli/pull/2353) pinned
   Ruff in tox.
-- CLI Helpers uses Black via pre-commit and has no Ruff configuration. Port
-  checks incrementally and choose one formatter rather than running Ruff
-  format and Black together.
+- CLI Helpers: Ruff is pinned and configured for Python 3.11 with a focused
+  lint rule set. Ruff format replaces Black; Ruff lint and formatting checks
+  run in CI and pre-commit. Import sorting is not enabled because its proposed
+  changes would reorder relative imports and import groups without enough
+  benefit. Removed the obsolete Python 2 compatibility branch rather than
+  suppressing its undefined-name lint errors.
 
 ### Python and platform support
 
@@ -112,22 +115,14 @@ are not assumed to apply here.
 
 ## Port plan
 
-1. **Adopt Ruff deliberately.**
-   - Add a pinned Ruff dev dependency and pyproject configuration targeting
-     Python 3.11.
-   - Compare Ruff formatting with Black. When switching, remove the Black hook
-     and add Ruff formatting and lint checks to CI.
-   - Start with a small lint rule set; add import sorting if it produces useful
-     changes without an unnecessary relative-import rewrite.
-
-2. **Evaluate static typing.**
+1. **Evaluate static typing.**
    - Measure the current annotation/type-check baseline for public modules.
    - If the baseline is practical, add mypy configuration, a tox environment,
      and a CI check. Gate releases on it only after the check is stable.
    - Add `py.typed` only if CLI Helpers intends to advertise inline typing as a
      supported public API.
 
-3. **Improve metadata and dependency maintenance.**
+2. **Improve metadata and dependency maintenance.**
    - Add Documentation, Source, Issues, and Changelog URLs under
      `[project.urls]` in [pyproject.toml](./pyproject.toml).
    - Run `uv audit` against CLI Helpers' own dependency set and address
