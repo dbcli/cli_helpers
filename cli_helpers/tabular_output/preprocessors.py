@@ -206,13 +206,13 @@ def align_decimals(data, headers, column_types=(), **_):
     if not isinstance(headers, Sequence):
         headers = list(headers)
 
-    pointpos = len(headers) * [0]
+    pointpos = {}
     data = utils.materialize_rows(data)
     for row in data:
         for i, v in enumerate(row):
             if column_types[i] is float and type(v) in float_types:
                 v = text_type(v)
-                pointpos[i] = max(utils.intlen(v), pointpos[i])
+                pointpos[i] = max(utils.intlen(v), pointpos.get(i, 0))
 
     def results(data):
         for row in data:
@@ -251,19 +251,19 @@ def quote_whitespaces(data, headers, quotestyle="'", **_):
         headers = list(headers)
 
     whitespace = tuple(string.whitespace)
-    quote = len(headers) * [False]
+    quoted_columns = set()
     data = utils.materialize_rows(data)
     for row in data:
         for i, v in enumerate(row):
             v = text_type(v)
             if v.startswith(whitespace) or v.endswith(whitespace):
-                quote[i] = True
+                quoted_columns.add(i)
 
     def results(data):
         for row in data:
             result = []
             for i, v in enumerate(row):
-                quotation = quotestyle if quote[i] else ""
+                quotation = quotestyle if i in quoted_columns else ""
                 result.append(
                     "{quotestyle}{value}{quotestyle}".format(
                         quotestyle=quotation, value=v
