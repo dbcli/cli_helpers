@@ -2,4 +2,4 @@ import cli_helpers
 
 
 def test_cli_helpers():
-    assert True
+    assert cli_helpers.__version__

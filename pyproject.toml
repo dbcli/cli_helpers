@@ -40,7 +40,6 @@ styles = ["Pygments >=1.6"]
 
 [dependency-groups]
 dev = [
-    "black>=20.8b1",
     "build",
     "check-manifest",
     "codecov~=2.1.13",
@@ -49,6 +48,7 @@ dev = [
     "pytest~=9.1.1",
     "pytest-cov~=7.1.0",
     "readme_renderer[md]",
+    "ruff==0.17.8",
     "Sphinx>=8.2.0",
     "tox~=4.64.9",
     "twine>=6.1.0",
@@ -70,6 +70,20 @@ testpaths = ["tests"]
 [tool.coverage.run]
 source = ["cli_helpers"]
 omit = ["cli_helpers/packages/*.py"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+# Keep the initial lint set focused; broader rule families can be evaluated later.
+# I (import sorting) is omitted because it would reorder relative imports and
+# existing import groups without a clear benefit.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# The legacy Python 2 branch uses names unavailable to Python 3 static analysis.
+"cli_helpers/compat.py" = ["F821"]
 
 [tool.check-manifest]
 ignore = [

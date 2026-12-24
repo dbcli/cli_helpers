@@ -16,10 +16,10 @@ if PY2:
     long_type = long
     int_types = (int, long)
 
-    from UserDict import UserDict
-    from backports import csv
+    from UserDict import UserDict as UserDict
+    from backports import csv as csv
 
-    from StringIO import StringIO
+    from StringIO import StringIO as StringIO
     from itertools import izip_longest as zip_longest
 else:
     text_type = str
@@ -27,10 +27,10 @@ else:
     long_type = int
     int_types = (int,)
 
-    from collections import UserDict
-    import csv
-    from io import StringIO
-    from itertools import zip_longest
+    from collections import UserDict as UserDict
+    import csv as csv
+    from io import StringIO as StringIO
+    from itertools import zip_longest as zip_longest
 
 
 HAS_PYGMENTS = True

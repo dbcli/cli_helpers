@@ -157,8 +157,11 @@ def filter_style_table(style: "StyleMeta", *relevant_styles: str) -> Dict:
 @lru_cache()
 def version_as_tuple(version: str) -> Tuple:
     try:
-        list_s = [re.sub(r'(rc|alpha|beta|test|dev|post).*$', '', x) for x in version.split('.')]
-        list_s = [re.sub(r'[^\d]', '', x) for x in list_s]
+        list_s = [
+            re.sub(r"(rc|alpha|beta|test|dev|post).*$", "", x)
+            for x in version.split(".")
+        ]
+        list_s = [re.sub(r"[^\d]", "", x) for x in list_s]
         list_i = [int(x) for x in list_s if x]
         list_i.extend([0, 0, 0])
         return tuple(list_i[:3])

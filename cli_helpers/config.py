@@ -80,13 +80,11 @@ class Config(UserDict, object):
 
         if self.write_default and not self.default_file:
             raise ValueError(
-                'Cannot use "write_default" without specifying ' "a default file."
+                'Cannot use "write_default" without specifying a default file.'
             )
 
         if self.validate and not self.default_file:
-            raise ValueError(
-                'Cannot use "validate" without specifying a ' "default file."
-            )
+            raise ValueError('Cannot use "validate" without specifying a default file.')
 
     def read_default_config(self):
         """Read the default config file.

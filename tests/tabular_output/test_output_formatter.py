@@ -229,13 +229,7 @@ def test_headless_tabulate_format():
     headers = ["text", "numeric"]
     data = [["a"], ["b"], ["c"]]
     expected = "a\nb\nc"
-    assert expected == "\n".join(
-        TabularOutputFormatter().format_output(
-            iter(data),
-            headers,
-            format_name="minimal",
-        )
-    )
+    assert expected == "\n".join(formatter.format_output(iter(data), headers))
 
 
 def test_unsupported_format():
@@ -337,7 +331,7 @@ def test_enforce_iterable():
     for format_name in formatter.supported_formats:
         formatter.format_name = format_name
         try:
-            formatted = next(formatter.format_output(zip(loremipsum), ["lorem"]))
+            next(formatter.format_output(zip(loremipsum), ["lorem"]))
         except TypeError:
             assert False, "{0} doesn't return iterable".format(format_name)
 
