@@ -3,10 +3,12 @@
 ## Unreleased
 
 - Replace Black with Ruff formatting and lint checks (internal).
-- Test and document Linux, macOS, and Windows support.
+- Test and document Linux, macOS, and Windows support (internal).
 - Align decimals and quote whitespace in rows without column headers.
 
 ## Version 3.0.1
+
+(released on 2026-12-23)
 
 - Move development tools into a uv-managed dependency group (internal).
 - Apply the table separator style once instead of again on every call, and not to unstyled output.
