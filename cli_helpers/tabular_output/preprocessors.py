@@ -3,7 +3,7 @@
 
 import string
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime, time
 
 from cli_helpers import utils
 from cli_helpers.compat import text_type, int_types, float_types, HAS_PYGMENTS, Token
@@ -202,6 +202,11 @@ def align_decimals(data, headers, column_types=(), **_):
     if not isinstance(headers, Sequence):
         headers = list(headers)
 
+    if column_types is not None and not isinstance(column_types, Sequence):
+        column_types = list(column_types)
+    if not column_types:
+        return iter(data), headers
+
     pointpos = {}
     data = utils.materialize_rows(data)
     for row in data:
@@ -364,7 +369,11 @@ def format_numbers(
     :rtype: tuple
 
     """
-    if (integer_format is None and float_format is None) or not column_types:
+    if integer_format is None and float_format is None:
+        return iter(data), headers
+    if column_types is not None and not isinstance(column_types, Sequence):
+        column_types = list(column_types)
+    if not column_types:
         return iter(data), headers
 
     def _format_number(field, column_type):
@@ -408,8 +417,10 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
         if name not in column_date_formats:
             return value
         try:
-            dt = datetime.fromisoformat(value)
-            return dt.strftime(column_date_formats[name])
+            # datetime is a subclass of date, so this also preserves its time and timezone.
+            if not isinstance(value, (date, time)):
+                value = datetime.fromisoformat(value)
+            return value.strftime(column_date_formats[name])
         except (ValueError, TypeError):
             # not a date
             return value

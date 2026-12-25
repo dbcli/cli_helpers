@@ -2,10 +2,12 @@
 
 ## Unreleased
 
+- Apply column date formats to native date, time and datetime values returned by database drivers.
 - Replace Black with Ruff formatting and lint checks (internal).
 - Remove obsolete Python 2 compatibility code (internal).
 - Test and document Linux, macOS, and Windows support (internal).
 - Align decimals and quote whitespace in rows without column headers.
+- Accept iterable column types when aligning decimals and formatting numbers.
 - Escape newlines in column headers too in the formats that escape them in values.
 
 ## Version 3.0.1
