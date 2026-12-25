@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## Version 3.1.0
+	
 - Apply column date formats to native date, time and datetime values returned by database drivers.
 - Replace Black with Ruff formatting and lint checks (internal).
 - Remove obsolete Python 2 compatibility code (internal).
