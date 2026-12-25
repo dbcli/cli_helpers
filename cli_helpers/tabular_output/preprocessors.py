@@ -136,7 +136,7 @@ def override_tab_value(data, headers, new_value="    ", **_):
 
 
 def escape_newlines(data, headers, **_):
-    """Escape newline characters (\n -> \\n, \r -> \\r)
+    """Escape newline characters (\n -> \\n, \r -> \\r) in *data* and *headers*
 
     :param iterable data: An :term:`iterable` (e.g. list) of rows.
     :param iterable headers: The column headers.
@@ -144,19 +144,15 @@ def escape_newlines(data, headers, **_):
     :rtype: tuple
 
     """
+
+    def escape(value):
+        if isinstance(value, text_type):
+            return value.replace("\r", r"\r").replace("\n", r"\n")
+        return value
+
     return (
-        (
-            [
-                (
-                    v.replace("\r", r"\r").replace("\n", r"\n")
-                    if isinstance(v, text_type)
-                    else v
-                )
-                for v in row
-            ]
-            for row in data
-        ),
-        headers,
+        ([escape(v) for v in row] for row in data),
+        [escape(h) for h in headers],
     )
 
 
