@@ -20,8 +20,6 @@ from . import (
     json_output_adapter,
 )
 
-import itertools
-
 MISSING_VALUE = "<null>"
 MAX_FIELD_WIDTH = 500
 
@@ -138,7 +136,7 @@ class TabularOutputFormatter(object):
         format_name=None,
         preprocessors=(),
         column_types=None,
-        **kwargs
+        **kwargs,
     ):
         r"""Format the headers and data using a specific formatter.
 
@@ -238,16 +236,18 @@ for delimited_format in delimited_output_adapter.supported_formats:
     )
 
 for tabulate_format in tabulate_adapter.supported_formats:
-    TabularOutputFormatter.register_new_formatter(
-        tabulate_format,
-        tabulate_adapter.adapter,
-        tabulate_adapter.get_preprocessors(tabulate_format),
-        {
-            "table_format": tabulate_format,
-            "missing_value": MISSING_VALUE,
-            "max_field_width": MAX_FIELD_WIDTH,
-        },
-    ),
+    (
+        TabularOutputFormatter.register_new_formatter(
+            tabulate_format,
+            tabulate_adapter.adapter,
+            tabulate_adapter.get_preprocessors(tabulate_format),
+            {
+                "table_format": tabulate_format,
+                "missing_value": MISSING_VALUE,
+                "max_field_width": MAX_FIELD_WIDTH,
+            },
+        ),
+    )
 
 for tsv_format in tsv_output_adapter.supported_formats:
     TabularOutputFormatter.register_new_formatter(

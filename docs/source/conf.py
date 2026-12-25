@@ -49,7 +49,6 @@ html_sidebars = {
         "donate.html",
     ]
 }
-
 # The suffix(es) of source filenames.
 # You can specify multiple suffix as a list of string:
 #
@@ -104,13 +103,11 @@ html_theme = "alabaster"
 # further.  For a list of options available for each theme, see the
 # documentation.
 
-nav_links = OrderedDict(
-    (
-        ("CLI Helpers at GitHub", "https://github.com/dbcli/cli_helpers"),
-        ("CLI Helpers at PyPI", "https://pypi.org/project/cli_helpers"),
-        ("Issue Tracker", "https://github.com/dbcli/cli_helpers/issues"),
-    )
-)
+nav_links = OrderedDict((
+    ("CLI Helpers at GitHub", "https://github.com/dbcli/cli_helpers"),
+    ("CLI Helpers at PyPI", "https://pypi.org/project/cli_helpers"),
+    ("Issue Tracker", "https://github.com/dbcli/cli_helpers/issues"),
+))
 
 html_theme_options = {
     "description": description,
@@ -188,10 +185,7 @@ texinfo_documents = [
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    "py2": ("https://docs.python.org/2", None),
     "pymysql": ("https://pymysql.readthedocs.io/en/latest/", None),
     "numpy": ("https://docs.scipy.org/doc/numpy", None),
     "configobj": ("https://configobj.readthedocs.io/en/latest", None),
 }
-
-linkcheck_ignore = ["https://github.com/psf/black.*"]

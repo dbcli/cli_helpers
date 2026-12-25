@@ -54,9 +54,9 @@ class BaseCommand(Command, object):
 
 
 class lint(BaseCommand):
-    """A PEP 8 lint command that optionally fixes violations."""
+    """Run Ruff linting and formatting."""
 
-    description = "check code against PEP 8 (and fix violations)"
+    description = "run Ruff linting and formatting"
 
     user_options = [
         ("branch=", "b", "branch or revision to compare against (e.g. master)"),
@@ -71,7 +71,7 @@ class lint(BaseCommand):
 
     def run(self):
         """Run the linter."""
-        cmd = "black ."
+        cmd = "ruff check .{{fix: --fix}} && ruff format .{{dry_run: --check}}"
         cmd = cmd.format(branch=self.branch)
         self.call_and_exit(self.apply_options(cmd, ("fix",)))
 

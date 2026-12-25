@@ -71,20 +71,21 @@ shared test helpers in `tests/utils.py` or the appropriate existing test module.
 
 ### Python Style
 
-- Format Python files with Black.
+- Format Python files and run lint checks with Ruff.
 - Follow the existing PEP 8 style and import patterns.
 - Keep compatibility code inside `cli_helpers/compat.py` rather than duplicating
   platform checks.
 - Preserve support for Python 3.11 through 3.15.
 - Keep changes small and consistent with nearby APIs.
 
-Format all Python files with:
+Format and lint Python files with:
 
 ```bash
-black .
+ruff format .
+ruff check .
 ```
 
-The pre-commit configuration runs Black.
+The pre-commit configuration runs Ruff formatting and lint checks.
 
 ### Documentation
 
