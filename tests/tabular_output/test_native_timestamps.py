@@ -28,3 +28,26 @@ def test_format_mixed_timestamps_in_csv():
     )
 
     assert list(lines) == ["created", "13/02/2025", "01/01/2025", "unknown"]
+
+
+def test_preserve_timestamp_cells_without_headers():
+    rows = [("2025-02-13T09:05:00", "2025-02-14T10:05:00")]
+    lines = format_output(
+        rows,
+        [],
+        "csv-noheader",
+        preprocessors=(format_timestamps,),
+        column_date_formats={"created": "%d/%m/%Y"},
+    )
+
+    assert list(lines) == ["2025-02-13T09:05:00,2025-02-14T10:05:00"]
+
+
+def test_format_timestamp_cells_with_partial_headers():
+    data = [(date(2025, 2, 13), "2025-02-14T10:05:00"), (date(2025, 2, 15),)]
+    result, headers = format_timestamps(
+        map(iter, data), iter(("created",)), {"created": "%d/%m/%Y"}
+    )
+
+    assert list(result) == [["13/02/2025", "2025-02-14T10:05:00"], ["15/02/2025"]]
+    assert list(headers) == ["created"]

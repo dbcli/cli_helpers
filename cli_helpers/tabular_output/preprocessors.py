@@ -428,6 +428,8 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
     data = (
         [
             _format_timestamp(v, headers[i], column_date_formats)
+            if i < len(headers)
+            else v
             for i, v in enumerate(row)
         ]
         for row in data
