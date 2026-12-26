@@ -2,13 +2,14 @@
 """Test the generic output formatter interface."""
 
 from __future__ import unicode_literals
+
 from decimal import Decimal
 from textwrap import dedent
 
 import pytest
 
-from cli_helpers.tabular_output import format_output, TabularOutputFormatter
 from cli_helpers.compat import binary_type, text_type
+from cli_helpers.tabular_output import TabularOutputFormatter, format_output
 from cli_helpers.utils import strip_ansi
 
 
@@ -79,6 +80,26 @@ def test_tabular_output_escaped():
     assert expected == "\n".join(
         TabularOutputFormatter().format_output(
             iter(data), headers, format_name="ascii_escaped"
+        )
+    )
+
+
+def test_tabular_output_escaped_headers():
+    """Test that a line break in a header doesn't break the table."""
+    headers = ["max(\n  id\r\n)", "name"]
+    data = [[1, "a\nb"]]
+    expected = dedent(
+        """\
+        +-----------------+------+
+        | max(\\n  id\\r\\n) | name |
+        +-----------------+------+
+        | 1               | a\\nb |
+        +-----------------+------+"""
+    )
+
+    assert expected == "\n".join(
+        TabularOutputFormatter().format_output(
+            data, iter(headers), format_name="ascii_escaped"
         )
     )
 
@@ -229,13 +250,7 @@ def test_headless_tabulate_format():
     headers = ["text", "numeric"]
     data = [["a"], ["b"], ["c"]]
     expected = "a\nb\nc"
-    assert expected == "\n".join(
-        TabularOutputFormatter().format_output(
-            iter(data),
-            headers,
-            format_name="minimal",
-        )
-    )
+    assert expected == "\n".join(formatter.format_output(iter(data), headers))
 
 
 def test_unsupported_format():
@@ -337,7 +352,7 @@ def test_enforce_iterable():
     for format_name in formatter.supported_formats:
         formatter.format_name = format_name
         try:
-            formatted = next(formatter.format_output(zip(loremipsum), ["lorem"]))
+            next(formatter.format_output(zip(loremipsum), ["lorem"]))
         except TypeError:
             assert False, "{0} doesn't return iterable".format(format_name)
 
@@ -359,7 +374,7 @@ def test_all_text_type(extra_kwargs):
         for row in output_formatter.format_output(
             iter(data), headers, format_name=format_name, **extra_kwargs
         ):
-            assert isinstance(row, text_type), "not unicode for {}".format(format_name)
+            assert isinstance(row, text_type), "not text for {}".format(format_name)
 
 
 @pytest.mark.parametrize(

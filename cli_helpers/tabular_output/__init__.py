@@ -8,6 +8,6 @@ When formatting data, you'll primarily use the
 
 """
 
-from .output_formatter import format_output, TabularOutputFormatter
+from .output_formatter import TabularOutputFormatter, format_output
 
 __all__ = ["format_output", "TabularOutputFormatter"]

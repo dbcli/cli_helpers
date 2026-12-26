@@ -4,8 +4,11 @@
 from __future__ import unicode_literals
 
 import datetime
+import json
 import uuid
 from decimal import Decimal
+
+import pytest
 
 from cli_helpers.tabular_output import json_output_adapter
 
@@ -35,7 +38,7 @@ def test_unicode_with_jsonl():
 
 def test_decimal_with_jsonl():
     """Test that the jsonl wrapper can pass through Decimal values."""
-    data = [["ab\r\nc", 1], ["d", Decimal(4.56)]]
+    data = [["ab\r\nc", 1], ["d", Decimal("4.56")]]
     headers = ["letters", "number"]
     output = json_output_adapter.adapter(iter(data), headers, table_format="jsonl")
     assert (
@@ -85,3 +88,47 @@ def test_non_json_values_with_jsonl():
         "\n".join(output)
         == """{"timestamp":"2026-12-04 10:30:00","date":"2026-12-04","id":"00000000-0000-0000-0000-000000000001","int":1,"float":1.5,"decimal":2.5}"""
     )
+
+
+def test_decimal_precision_with_jsonl():
+    """Test that the jsonl wrapper writes Decimal values exactly."""
+    data = [[Decimal("9007199254740993"), Decimal("0.30000000000000000001")]]
+    headers = ["big", "precise"]
+    output = json_output_adapter.adapter(iter(data), headers, table_format="jsonl")
+    assert (
+        "\n".join(output)
+        == """{"big":9007199254740993,"precise":0.30000000000000000001}"""
+    )
+
+
+def test_non_finite_numbers_with_jsonl():
+    """Test that the jsonl wrapper writes NaN and Infinity as null, since bare
+    NaN and Infinity are not valid JSON."""
+    data = [
+        [
+            Decimal("NaN"),
+            Decimal("-Infinity"),
+            float("nan"),
+            float("inf"),
+            float("-inf"),
+        ]
+    ]
+    headers = ["dnan", "dinf", "fnan", "finf", "fninf"]
+    for table_format in ("jsonl", "jsonl_escaped"):
+        output = json_output_adapter.adapter(
+            iter(data), headers, table_format=table_format
+        )
+        line = "\n".join(output)
+        assert (
+            line == """{"dnan":null,"dinf":null,"fnan":null,"finf":null,"fninf":null}"""
+        )
+        json.loads(line, parse_constant=lambda c: pytest.fail(c))
+
+
+def test_nested_numbers_with_jsonl():
+    """Test that Decimal and NaN values nested in lists and dicts are handled
+    like top-level values."""
+    data = [[[Decimal("1.5"), float("nan")], {"a": Decimal("2"), "b": (1, None)}]]
+    headers = ["arr", "obj"]
+    output = json_output_adapter.adapter(iter(data), headers, table_format="jsonl")
+    assert "\n".join(output) == """{"arr":[1.5,null],"obj":{"a":2,"b":[1,null]}}"""

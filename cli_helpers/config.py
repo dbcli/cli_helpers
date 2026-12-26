@@ -2,6 +2,7 @@
 """Read and write an application's config files."""
 
 from __future__ import unicode_literals
+
 import io
 import logging
 import os
@@ -9,7 +10,7 @@ import os
 from configobj import ConfigObj, ConfigObjError
 from validate import ValidateError, Validator
 
-from .compat import MAC, text_type, UserDict, WIN
+from .compat import MAC, WIN, UserDict, text_type
 
 logger = logging.getLogger(__name__)
 
@@ -80,13 +81,11 @@ class Config(UserDict, object):
 
         if self.write_default and not self.default_file:
             raise ValueError(
-                'Cannot use "write_default" without specifying ' "a default file."
+                'Cannot use "write_default" without specifying a default file.'
             )
 
         if self.validate and not self.default_file:
-            raise ValueError(
-                'Cannot use "validate" without specifying a ' "default file."
-            )
+            raise ValueError('Cannot use "validate" without specifying a default file.')
 
     def read_default_config(self):
         """Read the default config file.

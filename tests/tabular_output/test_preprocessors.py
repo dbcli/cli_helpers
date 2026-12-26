@@ -2,8 +2,9 @@
 """Test CLI Helpers' tabular output preprocessors."""
 
 from __future__ import unicode_literals
-from decimal import Decimal
+
 import os
+from decimal import Decimal
 
 import pytest
 
@@ -13,12 +14,13 @@ from cli_helpers.tabular_output.preprocessors import (
     bytes_to_string,
     convert_to_string,
     convert_to_undecoded_string,
-    quote_whitespaces,
-    override_missing_value,
-    override_tab_value,
-    style_output,
+    escape_newlines,
     format_numbers,
     format_timestamps,
+    override_missing_value,
+    override_tab_value,
+    quote_whitespaces,
+    style_output,
 )
 
 if HAS_PYGMENTS:
@@ -26,8 +28,9 @@ if HAS_PYGMENTS:
     from pygments.token import Token
 
 import inspect
-import cli_helpers.tabular_output.preprocessors
 import types
+
+import cli_helpers.tabular_output.preprocessors
 
 
 @pytest.fixture
@@ -98,6 +101,16 @@ def test_override_tab_value():
     assert expected == (list(results[0]), results[1])
 
 
+def test_escape_newlines():
+    """Test the escape_newlines() function."""
+    data = [[1, "a\r\nb"], [None, "c"]]
+    headers = [0, "x\r\ny"]
+    expected = ([[1, r"a\r\nb"], [None, "c"]], [0, r"x\r\ny"])
+    results = escape_newlines(data, headers)
+
+    assert expected == (list(results[0]), results[1])
+
+
 def test_bytes_to_string():
     """Test the bytes_to_string() function."""
     data = [[1, "John"], [2, b"Jill"]]
@@ -108,13 +121,14 @@ def test_bytes_to_string():
     assert expected == (list(results[0]), results[1])
 
 
-def test_align_decimals():
+@pytest.mark.parametrize("row_type", [list, iter])
+def test_align_decimals(row_type):
     """Test the align_decimals() function."""
     data = [[Decimal("200"), Decimal("1")], [Decimal("1.00002"), Decimal("1.0")]]
     headers = ["num1", "num2"]
     column_types = (float, float)
     expected = ([["200", "1"], ["  1.00002", "1.0"]], ["num1", "num2"])
-    results = align_decimals(data, headers, column_types=column_types)
+    results = align_decimals(map(row_type, data), headers, column_types=column_types)
 
     assert expected == (list(results[0]), results[1])
 
@@ -178,12 +192,13 @@ def test_align_decimals_non_decimals():
     assert expected == (list(results[0]), results[1])
 
 
-def test_quote_whitespaces():
+@pytest.mark.parametrize("row_type", [list, iter])
+def test_quote_whitespaces(row_type):
     """Test the quote_whitespaces() function."""
     data = [["  before", "after  "], ["  both  ", "none"]]
     headers = ["h1", "h2"]
     expected = ([["'  before'", "'after  '"], ["'  both  '", "'none'"]], ["h1", "h2"])
-    results = quote_whitespaces(data, headers)
+    results = quote_whitespaces(map(row_type, data), headers)
 
     assert expected == (list(results[0]), results[1])
 
@@ -427,7 +442,7 @@ def test_enforce_iterable():
     for name, preprocessor in preprocessors:
         preprocessed = preprocessor(zip(loremipsum), ["lorem"], column_types=(str,))
         try:
-            first = next(preprocessed[0])
+            next(preprocessed[0])
         except StopIteration:
             assert False, "{} gives no output with iterator data".format(name)
         except TypeError:

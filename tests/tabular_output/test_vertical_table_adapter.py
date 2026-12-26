@@ -6,9 +6,8 @@ from textwrap import dedent
 import pytest
 
 from cli_helpers.compat import text_type
+from cli_helpers.tabular_output import TabularOutputFormatter, vertical_table_adapter
 from cli_helpers.utils import strip_ansi
-from cli_helpers.tabular_output import TabularOutputFormatter
-from cli_helpers.tabular_output import vertical_table_adapter
 
 
 @pytest.mark.parametrize(

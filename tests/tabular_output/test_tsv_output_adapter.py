@@ -2,9 +2,8 @@
 """Test the tsv delimited output adapter."""
 
 from __future__ import unicode_literals
-from textwrap import dedent
 
-import pytest
+from textwrap import dedent
 
 from cli_helpers.tabular_output import tsv_output_adapter
 
@@ -28,7 +27,9 @@ def test_tsv_headerless_wrapper():
     # Test tab-delimited output.
     data = [["ab\r\nc", "1"], ["d", "456"]]
     headers = ["letters", "number"]
-    output = tsv_output_adapter.adapter(iter(data), headers, table_format="tsv_noheader")
+    output = tsv_output_adapter.adapter(
+        iter(data), headers, table_format="tsv_noheader"
+    )
     assert "\n".join(output) == dedent(
         """\
         ab\r\\nc\t1\n\

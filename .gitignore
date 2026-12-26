@@ -2,7 +2,9 @@ __pycache__
 *.pyc
 *.egg
 *.egg-info
+cli_helpers/_version.py
 .coverage
+.coverage.*
 /.tox
 /build
 /docs/build

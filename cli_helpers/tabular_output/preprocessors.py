@@ -3,10 +3,10 @@
 
 import string
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime, time
 
 from cli_helpers import utils
-from cli_helpers.compat import text_type, int_types, float_types, HAS_PYGMENTS, Token
+from cli_helpers.compat import HAS_PYGMENTS, Token, float_types, int_types, text_type
 
 
 def truncate_string(
@@ -136,7 +136,7 @@ def override_tab_value(data, headers, new_value="    ", **_):
 
 
 def escape_newlines(data, headers, **_):
-    """Escape newline characters (\n -> \\n, \r -> \\r)
+    """Escape newline characters (\n -> \\n, \r -> \\r) in *data* and *headers*
 
     :param iterable data: An :term:`iterable` (e.g. list) of rows.
     :param iterable headers: The column headers.
@@ -144,19 +144,15 @@ def escape_newlines(data, headers, **_):
     :rtype: tuple
 
     """
+
+    def escape(value):
+        if isinstance(value, text_type):
+            return value.replace("\r", r"\r").replace("\n", r"\n")
+        return value
+
     return (
-        (
-            [
-                (
-                    v.replace("\r", r"\r").replace("\n", r"\n")
-                    if isinstance(v, text_type)
-                    else v
-                )
-                for v in row
-            ]
-            for row in data
-        ),
-        headers,
+        ([escape(v) for v in row] for row in data),
+        [escape(h) for h in headers],
     )
 
 
@@ -206,13 +202,18 @@ def align_decimals(data, headers, column_types=(), **_):
     if not isinstance(headers, Sequence):
         headers = list(headers)
 
-    pointpos = len(headers) * [0]
-    data = list(data)
+    if column_types is not None and not isinstance(column_types, Sequence):
+        column_types = list(column_types)
+    if not column_types:
+        return iter(data), headers
+
+    pointpos = {}
+    data = utils.materialize_rows(data)
     for row in data:
         for i, v in enumerate(row):
             if column_types[i] is float and type(v) in float_types:
                 v = text_type(v)
-                pointpos[i] = max(utils.intlen(v), pointpos[i])
+                pointpos[i] = max(utils.intlen(v), pointpos.get(i, 0))
 
     def results(data):
         for row in data:
@@ -251,19 +252,19 @@ def quote_whitespaces(data, headers, quotestyle="'", **_):
         headers = list(headers)
 
     whitespace = tuple(string.whitespace)
-    quote = len(headers) * [False]
-    data = list(data)
+    quoted_columns = set()
+    data = utils.materialize_rows(data)
     for row in data:
         for i, v in enumerate(row):
             v = text_type(v)
             if v.startswith(whitespace) or v.endswith(whitespace):
-                quote[i] = True
+                quoted_columns.add(i)
 
     def results(data):
         for row in data:
             result = []
             for i, v in enumerate(row):
-                quotation = quotestyle if quote[i] else ""
+                quotation = quotestyle if i in quoted_columns else ""
                 result.append(
                     "{quotestyle}{value}{quotestyle}".format(
                         quotestyle=quotation, value=v
@@ -288,6 +289,7 @@ def style_output(
     .. NOTE::
         This requires the `Pygments <http://pygments.org/>`_ library to
         be installed. You can install it with CLI Helpers as an extra::
+
             $ uv pip install cli_helpers[styles]
 
     Example usage::
@@ -350,8 +352,8 @@ def format_numbers(
     """Format numbers according to a format specification.
 
     This uses Python's format specification to format numbers of the following
-    types: :class:`int`, :class:`py2:long` (Python 2), :class:`float`, and
-    :class:`~decimal.Decimal`. See the :ref:`python:formatspec` for more
+    types: :class:`int`, :class:`float`, and :class:`~decimal.Decimal`. See the
+    :ref:`python:formatspec` for more
     information about the format strings.
 
     .. NOTE::
@@ -367,7 +369,11 @@ def format_numbers(
     :rtype: tuple
 
     """
-    if (integer_format is None and float_format is None) or not column_types:
+    if integer_format is None and float_format is None:
+        return iter(data), headers
+    if column_types is not None and not isinstance(column_types, Sequence):
+        column_types = list(column_types)
+    if not column_types:
         return iter(data), headers
 
     def _format_number(field, column_type):
@@ -411,8 +417,10 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
         if name not in column_date_formats:
             return value
         try:
-            dt = datetime.fromisoformat(value)
-            return dt.strftime(column_date_formats[name])
+            # datetime is a subclass of date, so this also preserves its time and timezone.
+            if not isinstance(value, (date, time)):
+                value = datetime.fromisoformat(value)
+            return value.strftime(column_date_formats[name])
         except (ValueError, TypeError):
             # not a date
             return value
@@ -420,6 +428,8 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
     data = (
         [
             _format_timestamp(v, headers[i], column_date_formats)
+            if i < len(headers)
+            else v
             for i, v in enumerate(row)
         ]
         for row in data

@@ -2,10 +2,10 @@
 """A delimited data output adapter (e.g. CSV, TSV)."""
 
 from __future__ import unicode_literals
-import contextlib
 
-from cli_helpers.compat import csv, StringIO
+from cli_helpers.compat import csv
 from cli_helpers.utils import filter_dict_by_key
+
 from .preprocessors import bytes_to_string, override_missing_value
 
 supported_formats = ("csv", "csv-tab", "csv-noheader", "csv-tab-noheader")
@@ -45,13 +45,13 @@ def adapter(data, headers, table_format="csv", **kwargs):
     ckwargs = {"delimiter": delimiter, "lineterminator": ""}
     ckwargs.update(filter_dict_by_key(kwargs, keys))
 
-    l = linewriter()
-    writer = csv.writer(l, **ckwargs)
+    line_writer = linewriter()
+    writer = csv.writer(line_writer, **ckwargs)
     if "noheader" not in table_format:
         writer.writerow(headers)
-        yield l.line
+        yield line_writer.line
 
     for row in data:
-        l.reset()
+        line_writer.reset()
         writer.writerow(row)
-        yield l.line
+        yield line_writer.line

@@ -2,6 +2,7 @@
 """Test the delimited output adapter."""
 
 from __future__ import unicode_literals
+
 from textwrap import dedent
 
 import pytest

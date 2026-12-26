@@ -4,21 +4,25 @@
 import binascii
 import os
 import re
+from collections.abc import Iterator
 from functools import lru_cache
-from typing import Dict, Tuple, Union
-
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, Tuple, Union
 
 if TYPE_CHECKING:
     from pygments.style import StyleMeta
 
 from cli_helpers.compat import (
-    binary_type,
-    text_type,
+    StringIO,
     Terminal256Formatter,
     TerminalTrueColorFormatter,
-    StringIO,
+    binary_type,
+    text_type,
 )
+
+
+def materialize_rows(data):
+    """Keep rows available for multiple passes without copying reusable rows."""
+    return [list(row) if isinstance(row, Iterator) else row for row in data]
 
 
 def bytes_to_string(b):
@@ -153,7 +157,10 @@ def filter_style_table(style: "StyleMeta", *relevant_styles: str) -> Dict:
 @lru_cache()
 def version_as_tuple(version: str) -> Tuple:
     try:
-        list_s = [re.sub(r'(rc|alpha|beta|test|dev|post).*$', '', x) for x in version.split('.')]
+        list_s = [
+            re.sub(r'(rc|alpha|beta|test|dev|post).*$', '', x)
+            for x in version.split(".")
+        ]
         list_s = [re.sub(r'[^\d]', '', x) for x in list_s]
         list_i = [int(x) for x in list_s if x]
         list_i.extend([0, 0, 0])
