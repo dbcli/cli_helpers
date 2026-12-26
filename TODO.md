@@ -1,6 +1,6 @@
 # CLI Helpers modernization plan
 
-Research snapshot: 2026-12-21. The reference baseline is
+Research snapshot: 2026-12-26. The reference baseline is
 [dbcli/mycli#1180](https://github.com/dbcli/mycli/pull/1180), merged
 2024-11-25. This inventory covers the follow-up packaging, tooling, dependency,
 Python support, and CI modernizations that could apply to CLI Helpers. It
@@ -59,10 +59,10 @@ GitHub Action version bumps.
   Ruff in tox.
 - CLI Helpers: Ruff is pinned and configured for Python 3.11 with a focused
   lint rule set. Ruff format replaces Black; Ruff lint and formatting checks
-  run in CI and pre-commit. Import sorting is not enabled because its proposed
-  changes would reorder relative imports and import groups without enough
-  benefit. Removed the obsolete Python 2 compatibility branch rather than
-  suppressing its undefined-name lint errors.
+  run in CI and pre-commit. Import sorting was enabled in
+  [dbcli/cli_helpers#159](https://github.com/dbcli/cli_helpers/pull/159).
+  Removed the obsolete Python 2 compatibility branch rather than suppressing
+  its undefined-name lint errors.
 
 ### Python and platform support
 
@@ -102,8 +102,11 @@ GitHub Action version bumps.
   publish jobs by their checks. [#2252](https://github.com/dbcli/mycli/pull/2252)
   refined workflow naming and [#2356](https://github.com/dbcli/mycli/pull/2356)
   updated its Ubuntu runner.
-- CLI Helpers has no mypy setup. Type checking may benefit the public library
-  API, but first measure existing annotation coverage. Shared composite
+- CLI Helpers' public API has 5 of 196 callable parameter/return slots
+  annotated (2.6%). A strict baseline using mypy 2.5.0 reports 174 errors
+  across 10 of 13 source modules, mostly untyped definitions and calls; it
+  also identifies missing third-party stubs and existing type inconsistencies.
+  This is not a practical baseline for an immediate CI gate. Shared composite
   actions are only useful if the workflows gain enough duplication.
 
 mycli also made Python 3.15-specific runtime fixes (for example
@@ -115,12 +118,21 @@ are not assumed to apply here.
 
 ## Port plan
 
-1. **Evaluate static typing.**
-   - Measure the current annotation/type-check baseline for public modules.
-   - If the baseline is practical, add mypy configuration, a tox environment,
-     and a CI check. Gate releases on it only after the check is stable.
-   - Add `py.typed` only if CLI Helpers intends to advertise inline typing as a
-     supported public API.
+1. **Introduce static typing gradually.**
+   - Pilot on [utils.py](./cli_helpers/utils.py): fully annotate its public
+     functions and the private helpers they depend on, then check the module
+     and its tests with mypy. Use the pilot to establish conventions for
+     callbacks, iterables, and optional values.
+   - Expand by public API area: configuration, output formatting, then
+     preprocessors and adapters. Annotate API contracts rather than relying
+     only on inferred implementation types.
+   - Add mypy to development dependencies and configure tox/CI after the pilot
+     demonstrates value. Start by checking annotated modules, then expand
+     coverage; use targeted stubs or narrow configuration for untyped
+     dependencies instead of blanket ignores.
+   - Do not gate releases until the check is stable. Add `py.typed` only after
+     CLI Helpers intentionally commits to inline types as a supported public
+     API and its exported surface is substantially annotated.
 
 2. **Improve metadata and dependency maintenance.**
    - Add Documentation, Source, Issues, and Changelog URLs under
