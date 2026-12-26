@@ -5,23 +5,24 @@ from __future__ import unicode_literals
 
 import os
 
-from cli_helpers.utils import filter_dict_by_key, version_as_tuple
+import tabulate
+
 from cli_helpers.compat import (
+    StringIO,
     Terminal256Formatter,
     TerminalTrueColorFormatter,
     Token,
-    StringIO,
 )
+from cli_helpers.utils import filter_dict_by_key, version_as_tuple
+
 from .preprocessors import (
+    HAS_PYGMENTS,
     convert_to_string,
-    truncate_string,
+    escape_newlines,
     override_missing_value,
     style_output,
-    HAS_PYGMENTS,
-    escape_newlines,
+    truncate_string,
 )
-
-import tabulate
 
 tabulate.MIN_PADDING = 0
 

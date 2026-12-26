@@ -2,6 +2,7 @@
 """Utility functions for CLI Helpers' tests."""
 
 from __future__ import unicode_literals
+
 from functools import wraps
 
 from .compat import TemporaryDirectory

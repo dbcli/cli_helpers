@@ -2,8 +2,9 @@
 """Test CLI Helpers' tabular output preprocessors."""
 
 from __future__ import unicode_literals
-from decimal import Decimal
+
 import os
+from decimal import Decimal
 
 import pytest
 
@@ -14,12 +15,12 @@ from cli_helpers.tabular_output.preprocessors import (
     convert_to_string,
     convert_to_undecoded_string,
     escape_newlines,
-    quote_whitespaces,
-    override_missing_value,
-    override_tab_value,
-    style_output,
     format_numbers,
     format_timestamps,
+    override_missing_value,
+    override_tab_value,
+    quote_whitespaces,
+    style_output,
 )
 
 if HAS_PYGMENTS:
@@ -27,8 +28,9 @@ if HAS_PYGMENTS:
     from pygments.token import Token
 
 import inspect
-import cli_helpers.tabular_output.preprocessors
 import types
+
+import cli_helpers.tabular_output.preprocessors
 
 
 @pytest.fixture

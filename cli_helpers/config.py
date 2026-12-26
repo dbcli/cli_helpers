@@ -2,6 +2,7 @@
 """Read and write an application's config files."""
 
 from __future__ import unicode_literals
+
 import io
 import logging
 import os
@@ -9,7 +10,7 @@ import os
 from configobj import ConfigObj, ConfigObjError
 from validate import ValidateError, Validator
 
-from .compat import MAC, text_type, UserDict, WIN
+from .compat import MAC, WIN, UserDict, text_type
 
 logger = logging.getLogger(__name__)
 

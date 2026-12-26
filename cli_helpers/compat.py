@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """Operating system compatibility support."""
 
-from collections import UserDict as UserDict
 import csv as csv
+import sys
+from collections import UserDict as UserDict
 from decimal import Decimal
 from io import StringIO as StringIO
 from itertools import zip_longest as zip_longest
 from types import SimpleNamespace
-import sys
 
 WIN = sys.platform.startswith("win")
 MAC = sys.platform == "darwin"
@@ -19,11 +19,11 @@ int_types = (int,)
 
 HAS_PYGMENTS = True
 try:
-    from pygments.token import Token
     from pygments.formatters.terminal256 import (
-        TerminalTrueColorFormatter,
         Terminal256Formatter,
+        TerminalTrueColorFormatter,
     )
+    from pygments.token import Token
 except ImportError:
     HAS_PYGMENTS = False
     Terminal256Formatter = None

@@ -2,13 +2,14 @@
 """Test the generic output formatter interface."""
 
 from __future__ import unicode_literals
+
 from decimal import Decimal
 from textwrap import dedent
 
 import pytest
 
-from cli_helpers.tabular_output import format_output, TabularOutputFormatter
 from cli_helpers.compat import binary_type, text_type
+from cli_helpers.tabular_output import TabularOutputFormatter, format_output
 from cli_helpers.utils import strip_ansi
 
 
