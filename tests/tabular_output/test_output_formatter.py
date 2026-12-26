@@ -84,6 +84,26 @@ def test_tabular_output_escaped():
     )
 
 
+def test_tabular_output_escaped_headers():
+    """Test that a line break in a header doesn't break the table."""
+    headers = ["max(\n  id\r\n)", "name"]
+    data = [[1, "a\nb"]]
+    expected = dedent(
+        """\
+        +-----------------+------+
+        | max(\\n  id\\r\\n) | name |
+        +-----------------+------+
+        | 1               | a\\nb |
+        +-----------------+------+"""
+    )
+
+    assert expected == "\n".join(
+        TabularOutputFormatter().format_output(
+            data, iter(headers), format_name="ascii_escaped"
+        )
+    )
+
+
 def test_tabular_output_mysql():
     """Test the mysql output format."""
     headers = ["text", "numeric"]

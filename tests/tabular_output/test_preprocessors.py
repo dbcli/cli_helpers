@@ -14,8 +14,10 @@ from cli_helpers.tabular_output.preprocessors import (
     bytes_to_string,
     convert_to_string,
     convert_to_undecoded_string,
+    escape_newlines,
     format_numbers,
     format_timestamps,
+    quote_whitespaces,
     override_missing_value,
     override_tab_value,
     quote_whitespaces,
@@ -96,6 +98,16 @@ def test_override_tab_value():
     headers = ["id", "name"]
     expected = ([[1, "    John"], [2, "Jill"]], ["id", "name"])
     results = override_tab_value(data, headers)
+
+    assert expected == (list(results[0]), results[1])
+
+
+def test_escape_newlines():
+    """Test the escape_newlines() function."""
+    data = [[1, "a\r\nb"], [None, "c"]]
+    headers = [0, "x\r\ny"]
+    expected = ([[1, r"a\r\nb"], [None, "c"]], [0, r"x\r\ny"])
+    results = escape_newlines(data, headers)
 
     assert expected == (list(results[0]), results[1])
 

@@ -3,7 +3,7 @@
 
 import string
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime, time
 
 from cli_helpers import utils
 from cli_helpers.compat import HAS_PYGMENTS, Token, float_types, int_types, text_type
@@ -136,7 +136,7 @@ def override_tab_value(data, headers, new_value="    ", **_):
 
 
 def escape_newlines(data, headers, **_):
-    """Escape newline characters (\n -> \\n, \r -> \\r)
+    """Escape newline characters (\n -> \\n, \r -> \\r) in *data* and *headers*
 
     :param iterable data: An :term:`iterable` (e.g. list) of rows.
     :param iterable headers: The column headers.
@@ -144,19 +144,15 @@ def escape_newlines(data, headers, **_):
     :rtype: tuple
 
     """
+
+    def escape(value):
+        if isinstance(value, text_type):
+            return value.replace("\r", r"\r").replace("\n", r"\n")
+        return value
+
     return (
-        (
-            [
-                (
-                    v.replace("\r", r"\r").replace("\n", r"\n")
-                    if isinstance(v, text_type)
-                    else v
-                )
-                for v in row
-            ]
-            for row in data
-        ),
-        headers,
+        ([escape(v) for v in row] for row in data),
+        [escape(h) for h in headers],
     )
 
 
@@ -205,6 +201,11 @@ def align_decimals(data, headers, column_types=(), **_):
     """
     if not isinstance(headers, Sequence):
         headers = list(headers)
+
+    if column_types is not None and not isinstance(column_types, Sequence):
+        column_types = list(column_types)
+    if not column_types:
+        return iter(data), headers
 
     pointpos = {}
     data = utils.materialize_rows(data)
@@ -368,7 +369,11 @@ def format_numbers(
     :rtype: tuple
 
     """
-    if (integer_format is None and float_format is None) or not column_types:
+    if integer_format is None and float_format is None:
+        return iter(data), headers
+    if column_types is not None and not isinstance(column_types, Sequence):
+        column_types = list(column_types)
+    if not column_types:
         return iter(data), headers
 
     def _format_number(field, column_type):
@@ -412,8 +417,10 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
         if name not in column_date_formats:
             return value
         try:
-            dt = datetime.fromisoformat(value)
-            return dt.strftime(column_date_formats[name])
+            # datetime is a subclass of date, so this also preserves its time and timezone.
+            if not isinstance(value, (date, time)):
+                value = datetime.fromisoformat(value)
+            return value.strftime(column_date_formats[name])
         except (ValueError, TypeError):
             # not a date
             return value
