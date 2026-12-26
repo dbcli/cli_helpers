@@ -12,14 +12,17 @@ from .preprocessors import bytes_to_string, convert_to_string, override_missing_
 supported_formats = ("tsv", "tsv_noheader")
 preprocessors = (override_missing_value, bytes_to_string, convert_to_string)
 
+# As the mysql client does in batch mode. The backslash must be first.
+_ESCAPES = (("\\", r"\\"), ("\n", r"\n"), ("\t", r"\t"))
+
 
 def adapter(data, headers, table_format="tsv", **kwargs):
     """Wrap the formatting inside a function for TabularOutputFormatter."""
     if table_format == "tsv":
         for row in chain((headers,), data):
-            yield "\t".join((replace(r, (("\n", r"\n"), ("\t", r"\t"))) for r in row))
+            yield "\t".join((replace(r, _ESCAPES) for r in row))
     elif table_format == "tsv_noheader":
         for row in data:
-            yield "\t".join((replace(r, (("\n", r"\n"), ("\t", r"\t"))) for r in row))
+            yield "\t".join((replace(r, _ESCAPES) for r in row))
     else:
         raise ValueError(f"Invalid table_format specified: {table_format}.")
