@@ -30,6 +30,21 @@ def _encode_key(key):
     )
 
 
+def _unique_keys(headers):
+    """Number repeated column names, since a JSON object would keep only the
+    last value: a second "id" becomes "id_1"."""
+    names = [_encode_key(header) for header in headers]
+    keys = {}  # used as an ordered set
+    for name in names:
+        key = name
+        suffix = 0
+        while key in keys or (suffix and key in names):
+            suffix += 1
+            key = f"{name}_{suffix}"
+        keys[key] = None
+    return list(keys)
+
+
 def _encode_value(value, encoder):
     """Encode a value as JSON without losing Decimal precision or writing
     NaN/Infinity, which are not valid JSON."""
@@ -62,5 +77,6 @@ def adapter(data, headers, table_format="jsonl", **_kwargs):
         raise ValueError("Invalid table_format specified.")
 
     encoder = CustomEncoder(separators=(",", ":"), ensure_ascii=ensure_ascii)
+    keys = _unique_keys(headers)
     for row in chain(data):
-        yield _encode_value(dict(zip(headers, row, strict=True)), encoder)
+        yield _encode_value(dict(zip(keys, row, strict=True)), encoder)

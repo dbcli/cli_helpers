@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Preserve unnamed columns when applying timestamp formats.
+- Write every value of repeated column names in the `jsonl` formats: a second `id` becomes `id_1`.
 - Add Documentation, Source, Issues, and Changelog project URLs (internal).
 
 ## Version 3.1.0
