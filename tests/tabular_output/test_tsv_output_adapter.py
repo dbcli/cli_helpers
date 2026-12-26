@@ -5,6 +5,8 @@ from __future__ import unicode_literals
 
 from textwrap import dedent
 
+import pytest
+
 from cli_helpers.tabular_output import tsv_output_adapter
 
 
@@ -35,6 +37,26 @@ def test_tsv_headerless_wrapper():
         ab\r\\nc\t1\n\
         d\t456"""
     )
+
+
+@pytest.mark.parametrize(
+    "value, escaped",
+    [
+        ("C:\\new", r"C:\\new"),
+        ("C:\new", r"C:\new"),
+        ("C:\\temp", r"C:\\temp"),
+        ("C:\temp", r"C:\temp"),
+        ("\\\n", r"\\\n"),
+    ],
+)
+def test_tsv_escapes_backslashes(value, escaped):
+    """Test that a backslash can be told apart from an escaped newline or tab."""
+    data = [[value, "1"]]
+    headers = [value, "number"]
+    output = tsv_output_adapter.adapter(data, headers, table_format="tsv")
+    assert list(output) == [f"{escaped}\tnumber", f"{escaped}\t1"]
+    output = tsv_output_adapter.adapter(data, headers, table_format="tsv_noheader")
+    assert list(output) == [f"{escaped}\t1"]
 
 
 def test_unicode_with_tsv():
