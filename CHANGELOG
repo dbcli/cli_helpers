@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Preserve unnamed columns when applying timestamp formats.
+- Add Documentation, Source, Issues, and Changelog project URLs (internal).
 
 ## Version 3.1.0
 	
