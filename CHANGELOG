@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Preserve unnamed columns when applying timestamp formats.
+- Keep the text prefix when a field is too narrow for both text and an ellipsis.
 
 ## Version 3.1.0
 	

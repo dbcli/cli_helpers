@@ -57,6 +57,15 @@ def test_truncate_string():
     assert utils.truncate_string(str_val, 10, skip_multiline_string=True) == str_val
 
 
+def test_truncate_string_when_ellipsis_cannot_fit_with_a_prefix():
+    assert utils.truncate_string("abcdef", 0) == ""
+    assert utils.truncate_string("abcdef", 1) == "a"
+    assert utils.truncate_string("abcdef", 2) == "ab"
+    assert utils.truncate_string("abcdef", 3) == "abc"
+    assert utils.truncate_string("abcdef", 4) == "a..."
+    assert utils.truncate_string("ab", 2) == "ab"
+
+
 def test_intlen_with_decimal():
     """Test that intlen() counts correctly with a decimal place."""
     assert utils.intlen("11.1") == 2

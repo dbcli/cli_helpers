@@ -86,6 +86,8 @@ def truncate_string(value, max_width=None, skip_multiline_string=True):
         and max_width is not None
         and len(value) > max_width
     ):
+        if max_width <= 3:
+            return value[: max(0, max_width)]
         return value[: max_width - 3] + "..."
     return value
 
