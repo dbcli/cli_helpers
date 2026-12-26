@@ -17,7 +17,6 @@ from cli_helpers.tabular_output.preprocessors import (
     escape_newlines,
     format_numbers,
     format_timestamps,
-    quote_whitespaces,
     override_missing_value,
     override_tab_value,
     quote_whitespaces,
