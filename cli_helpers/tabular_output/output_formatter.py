@@ -2,25 +2,26 @@
 """A generic tabular data output formatter interface."""
 
 from __future__ import unicode_literals
+
 from collections import namedtuple
+from collections.abc import Sequence
 
 from cli_helpers.compat import (
-    text_type,
     binary_type,
-    int_types,
     float_types,
+    int_types,
+    text_type,
     zip_longest,
 )
-from cli_helpers.utils import unique_items
+from cli_helpers.utils import materialize_rows, unique_items
+
 from . import (
     delimited_output_adapter,
-    vertical_table_adapter,
+    json_output_adapter,
     tabulate_adapter,
     tsv_output_adapter,
+    vertical_table_adapter,
 )
-from decimal import Decimal
-
-import itertools
 
 MISSING_VALUE = "<null>"
 MAX_FIELD_WIDTH = 500
@@ -30,7 +31,6 @@ TYPES = {
     bool: 1,
     int: 2,
     float: 3,
-    Decimal: 3,
     binary_type: 4,
     text_type: 5,
 }
@@ -57,22 +57,25 @@ class TabularOutputFormatter(object):
       >>> formatter = TabularOutputFormatter(format_name='simple')
       >>> data = ((1, 87), (2, 80), (3, 79))
       >>> headers = ('day', 'temperature')
-      >>> print(formatter.format_output(data, headers))
-        day    temperature
-      -----  -------------
-          1             87
-          2             80
-          3             79
+      >>> print("\\n".join(formatter.format_output(data, headers)))
+      day  temperature
+      ---  -----------
+        1           87
+        2           80
+        3           79
+
+    With a built-in format, the result is an iterator of strings, not a single
+    string. Join the strings with newlines to display the table as above.
 
     You can use any :term:`iterable` for the data or headers::
 
       >>> data = enumerate(('87', '80', '79'), 1)
-      >>> print(formatter.format_output(data, headers))
-        day    temperature
-      -----  -------------
-          1             87
-          2             80
-          3             79
+      >>> print("\\n".join(formatter.format_output(data, headers)))
+      day  temperature
+      ---  -----------
+        1           87
+        2           80
+        3           79
 
     """
 
@@ -136,7 +139,7 @@ class TabularOutputFormatter(object):
         format_name=None,
         preprocessors=(),
         column_types=None,
-        **kwargs
+        **kwargs,
     ):
         r"""Format the headers and data using a specific formatter.
 
@@ -149,9 +152,10 @@ class TabularOutputFormatter(object):
             :class:`TabularOutputFormatter` object has a default format set).
         :param tuple preprocessors: Additional preprocessors to call before
                                     any formatter preprocessors.
-        :param \*\*kwargs: Optional arguments for the formatter.
-        :return: The formatted data.
-        :rtype: str
+        :param iterable column_types: Column types, inferred from the data if omitted.
+        :param \*\*kwargs: Optional arguments for this call to the formatter.
+        :return: An iterator of formatted strings for built-in formats, or the
+                 return value of the registered handler for custom formats.
         :raises ValueError: If the *format_name* is not recognized.
 
         """
@@ -159,11 +163,15 @@ class TabularOutputFormatter(object):
         if format_name not in self.supported_formats:
             raise ValueError('unrecognized format "{}"'.format(format_name))
 
-        (_, _preprocessors, formatter, fkwargs) = self._output_formats[format_name]
+        _, _preprocessors, formatter, fkwargs = self._output_formats[format_name]
+        fkwargs = fkwargs.copy()
         fkwargs.update(kwargs)
         if column_types is None:
-            data = list(data)
+            data = materialize_rows(data)
             column_types = self._get_column_types(data)
+        elif not isinstance(column_types, Sequence):
+            # Each preprocessor and the formatter need the same column types.
+            column_types = list(column_types)
         for f in unique_items(preprocessors + _preprocessors):
             data, headers = f(data, headers, column_types=column_types, **fkwargs)
         return formatter(list(data), headers, column_types=column_types, **fkwargs)
@@ -201,9 +209,9 @@ def format_output(data, headers, format_name, **kwargs):
     :param iterable data: An :term:`iterable` (e.g. list) of rows.
     :param iterable headers: The column headers.
     :param str format_name: The display format to use.
-    :param \*\*kwargs: Optional arguments for the formatter.
-    :return: The formatted data.
-    :rtype: str
+    :param \*\*kwargs: Optional arguments for this call to the formatter.
+    :return: An iterator of formatted strings for built-in formats, or the
+             return value of the registered handler for custom formats.
 
     """
     formatter = TabularOutputFormatter(format_name=format_name)
@@ -235,16 +243,18 @@ for delimited_format in delimited_output_adapter.supported_formats:
     )
 
 for tabulate_format in tabulate_adapter.supported_formats:
-    TabularOutputFormatter.register_new_formatter(
-        tabulate_format,
-        tabulate_adapter.adapter,
-        tabulate_adapter.get_preprocessors(tabulate_format),
-        {
-            "table_format": tabulate_format,
-            "missing_value": MISSING_VALUE,
-            "max_field_width": MAX_FIELD_WIDTH,
-        },
-    ),
+    (
+        TabularOutputFormatter.register_new_formatter(
+            tabulate_format,
+            tabulate_adapter.adapter,
+            tabulate_adapter.get_preprocessors(tabulate_format),
+            {
+                "table_format": tabulate_format,
+                "missing_value": MISSING_VALUE,
+                "max_field_width": MAX_FIELD_WIDTH,
+            },
+        ),
+    )
 
 for tsv_format in tsv_output_adapter.supported_formats:
     TabularOutputFormatter.register_new_formatter(
@@ -252,4 +262,15 @@ for tsv_format in tsv_output_adapter.supported_formats:
         tsv_output_adapter.adapter,
         tsv_output_adapter.preprocessors,
         {"table_format": tsv_format, "missing_value": "", "max_field_width": None},
+    )
+
+for json_format in json_output_adapter.supported_formats:
+    TabularOutputFormatter.register_new_formatter(
+        json_format,
+        json_output_adapter.adapter,
+        json_output_adapter.preprocessors,
+        {
+            "table_format": json_format,
+            "max_field_width": None,
+        },
     )

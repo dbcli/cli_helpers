@@ -3,7 +3,12 @@
 
 from __future__ import unicode_literals
 
-from cli_helpers.utils import filter_dict_by_key
+from itertools import chain
+
+from wcwidth import wcswidth
+
+from cli_helpers.utils import filter_dict_by_key, strip_ansi
+
 from .preprocessors import convert_to_string, override_missing_value, style_output
 
 supported_formats = ("vertical",)
@@ -52,13 +57,25 @@ def vertical_table(
     :rtype: str
 
     """
-    header_len = max([len(x) for x in headers])
-    padded_headers = [x.ljust(header_len) for x in headers]
-    formatted_rows = [_format_row(padded_headers, row) for row in data]
-
-    output = []
-    for i, result in enumerate(formatted_rows):
-        yield _get_separator(i, sep_title, sep_character, sep_length) + result
+    headers = list(headers) if headers is not None else []
+    if not headers:
+        rows = iter(data)
+        try:
+            first = tuple(next(rows))
+        except StopIteration:
+            return
+        headers = [" " * len(x) for x in first]
+        data = chain((first,), rows)
+    header_widths = [wcswidth(strip_ansi(x)) for x in headers]
+    header_len = max(header_widths or [0])
+    padded_headers = [
+        header + " " * (header_len - width)
+        for header, width in zip(headers, header_widths)
+    ]
+    for i, row in enumerate(data):
+        yield _get_separator(i, sep_title, sep_character, sep_length) + _format_row(
+            padded_headers, row
+        )
 
 
 def adapter(data, headers, **kwargs):

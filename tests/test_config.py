@@ -2,19 +2,21 @@
 """Test the cli_helpers.config module."""
 
 from __future__ import unicode_literals
-import os
 
+import os
 from unittest.mock import MagicMock
+
 import pytest
 
-from cli_helpers.compat import MAC, text_type, WIN
+from cli_helpers.compat import MAC, WIN, text_type
 from cli_helpers.config import (
     Config,
     DefaultConfigValidationError,
+    _pathify,
     get_system_config_dirs,
     get_user_config_dir,
-    _pathify,
 )
+
 from .utils import with_temp_dir
 
 APP_NAME, APP_AUTHOR = "Test", "Acme"
@@ -23,7 +25,7 @@ DEFAULT_CONFIG = {
     "section": {
         "test_boolean_default": "True",
         "test_string_file": "~/myfile",
-        "test_option": "foobar",
+        "test_option": "foobar✔",
     },
     "section2": {},
 }
@@ -31,7 +33,7 @@ DEFAULT_VALID_CONFIG = {
     "section": {
         "test_boolean_default": True,
         "test_string_file": "~/myfile",
-        "test_option": "foobar",
+        "test_option": "foobar✔",
     },
     "section2": {},
 }

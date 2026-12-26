@@ -2,16 +2,27 @@
 """Various utility functions and helpers."""
 
 import binascii
+import os
 import re
+from collections.abc import Iterator
 from functools import lru_cache
-from typing import Dict
-
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, Tuple, Union
 
 if TYPE_CHECKING:
     from pygments.style import StyleMeta
 
-from cli_helpers.compat import binary_type, text_type, Terminal256Formatter, StringIO
+from cli_helpers.compat import (
+    StringIO,
+    Terminal256Formatter,
+    TerminalTrueColorFormatter,
+    binary_type,
+    text_type,
+)
+
+
+def materialize_rows(data):
+    """Keep rows available for multiple passes without copying reusable rows."""
+    return [list(row) if isinstance(row, Iterator) else row for row in data]
 
 
 def bytes_to_string(b):
@@ -21,10 +32,27 @@ def bytes_to_string(b):
 
     """
     if isinstance(b, binary_type):
+        needs_hex = False
         try:
-            return b.decode("utf8")
+            result = b.decode("utf8")
+            needs_hex = not result.isprintable()
         except UnicodeDecodeError:
+            needs_hex = True
+        if needs_hex:
             return "0x" + binascii.hexlify(b).decode("ascii")
+        else:
+            return result
+    return b
+
+
+def to_hex_if_bin(b):
+    """Convert bytes *b* to a string.
+
+    Pass b through if not bytes.
+
+    """
+    if isinstance(b, binary_type):
+        return "0x" + binascii.hexlify(b).decode("ascii")
     return b
 
 
@@ -32,6 +60,19 @@ def to_string(value):
     """Convert *value* to a string."""
     if isinstance(value, binary_type):
         return bytes_to_string(value)
+    else:
+        return text_type(value)
+
+
+def to_undecoded_string(value):
+    """Convert *value* to an undecoded string, respecting Nones."""
+    # preserve Nones so that
+    # * this can run before override_missing_value when stringifying
+    # * Nones are preserved in formats such as CSV
+    if value is None:
+        return None
+    elif isinstance(value, binary_type):
+        return to_hex_if_bin(value)
     else:
         return text_type(value)
 
@@ -82,8 +123,11 @@ def replace(s, replace):
 
 
 @lru_cache()
-def _get_formatter(style) -> Terminal256Formatter:
-    return Terminal256Formatter(style=style)
+def _get_formatter(style) -> Union[Terminal256Formatter, TerminalTrueColorFormatter]:
+    if "truecolor" in os.getenv("COLORTERM", "").lower():
+        return TerminalTrueColorFormatter(style=style)
+    else:
+        return Terminal256Formatter(style=style)
 
 
 def style_field(token, field, style):
@@ -98,13 +142,26 @@ def filter_style_table(style: "StyleMeta", *relevant_styles: str) -> Dict:
     """
     get a dictionary of styles for given tokens. Typical usage:
 
-    filter_style_table(style, 'Token.Output.EvenRow', 'Token.Output.OddRow') == {
-        'Token.Output.EvenRow': "",
-        'Token.Output.OddRow': "",
+    filter_style_table(style, Token.Output.EvenRow, Token.Output.OddRow) == {
+        Token.Output.EvenRow: "",
+        Token.Output.OddRow: "",
     }
     """
-    _styles_iter = (
-        (str(key), val) for key, val in getattr(style, "styles", {}).items()
-    )
+    _styles_iter = ((key, val) for key, val in getattr(style, "styles", {}).items())
     _relevant_styles_iter = filter(lambda tpl: tpl[0] in relevant_styles, _styles_iter)
     return {key: val for key, val in _relevant_styles_iter}
+
+
+@lru_cache()
+def version_as_tuple(version: str) -> Tuple:
+    try:
+        list_s = [
+            re.sub(r'(rc|alpha|beta|test|dev|post).*$', '', x)
+            for x in version.split(".")
+        ]
+        list_s = [re.sub(r'[^\d]', '', x) for x in list_s]
+        list_i = [int(x) for x in list_s if x]
+        list_i.extend([0, 0, 0])
+        return tuple(list_i[:3])
+    except ValueError:
+        return (0, 0, 0)

@@ -2,13 +2,13 @@
 """A delimited data output adapter (e.g. CSV, TSV)."""
 
 from __future__ import unicode_literals
-import contextlib
 
-from cli_helpers.compat import csv, StringIO
+from cli_helpers.compat import csv
 from cli_helpers.utils import filter_dict_by_key
+
 from .preprocessors import bytes_to_string, override_missing_value
 
-supported_formats = ("csv", "csv-tab")
+supported_formats = ("csv", "csv-tab", "csv-noheader", "csv-tab-noheader")
 preprocessors = (override_missing_value, bytes_to_string)
 
 
@@ -35,9 +35,9 @@ def adapter(data, headers, table_format="csv", skip_header=False, **kwargs):
         "skipinitialspace",
         "strict",
     )
-    if table_format == "csv":
+    if table_format in ("csv", "csv-noheader"):
         delimiter = ","
-    elif table_format == "csv-tab":
+    elif table_format in ("csv-tab", "csv-tab-noheader"):
         delimiter = "\t"
     else:
         raise ValueError("Invalid table_format specified.")
@@ -45,14 +45,14 @@ def adapter(data, headers, table_format="csv", skip_header=False, **kwargs):
     ckwargs = {"delimiter": delimiter, "lineterminator": ""}
     ckwargs.update(filter_dict_by_key(kwargs, keys))
 
-    l = linewriter()
-    writer = csv.writer(l, **ckwargs)
+    line_writer = linewriter()
+    writer = csv.writer(line_writer, **ckwargs)
 
-    if not kwargs.get("skip_header"):
+    if "noheader" not in table_format and not kwargs.get("skip_header"):
         writer.writerow(headers)
-        yield l.line
-
+        yield line_writer.line
+    
     for row in data:
-        l.reset()
+        line_writer.reset()
         writer.writerow(row)
-        yield l.line
+        yield line_writer.line

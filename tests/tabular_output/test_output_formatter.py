@@ -2,18 +2,54 @@
 """Test the generic output formatter interface."""
 
 from __future__ import unicode_literals
+
 from decimal import Decimal
 from textwrap import dedent
 
 import pytest
 
-from cli_helpers.tabular_output import format_output, TabularOutputFormatter
 from cli_helpers.compat import binary_type, text_type
+from cli_helpers.tabular_output import TabularOutputFormatter, format_output
 from cli_helpers.utils import strip_ansi
 
 
 def test_tabular_output_formatter():
     """Test the TabularOutputFormatter class."""
+    headers = ["text", "numeric"]
+    data = [
+        ["abc", Decimal(1)],
+        ["defg", Decimal("11.1")],
+        ["hi", Decimal("1.1")],
+        ["Pablo\rß\n", 0],
+    ]
+    expected = dedent(
+        """\
+        +-------+---------+
+        | text  | numeric |
+        +-------+---------+
+        | abc   | 1       |
+        | defg  | 11.1    |
+        | hi    | 1.1     |
+        | Pablo | 0       |
+        | ß     |         |
+        +-------+---------+"""
+    )
+
+    print(expected)
+    print(
+        "\n".join(
+            TabularOutputFormatter().format_output(
+                iter(data), headers, format_name="ascii"
+            )
+        )
+    )
+    assert expected == "\n".join(
+        TabularOutputFormatter().format_output(iter(data), headers, format_name="ascii")
+    )
+
+
+def test_tabular_output_escaped():
+    """Test the ascii_escaped output format."""
     headers = ["text", "numeric"]
     data = [
         ["abc", Decimal(1)],
@@ -37,12 +73,106 @@ def test_tabular_output_formatter():
     print(
         "\n".join(
             TabularOutputFormatter().format_output(
-                iter(data), headers, format_name="ascii"
+                iter(data), headers, format_name="ascii_escaped"
             )
         )
     )
     assert expected == "\n".join(
-        TabularOutputFormatter().format_output(iter(data), headers, format_name="ascii")
+        TabularOutputFormatter().format_output(
+            iter(data), headers, format_name="ascii_escaped"
+        )
+    )
+
+
+def test_tabular_output_escaped_headers():
+    """Test that a line break in a header doesn't break the table."""
+    headers = ["max(\n  id\r\n)", "name"]
+    data = [[1, "a\nb"]]
+    expected = dedent(
+        """\
+        +-----------------+------+
+        | max(\\n  id\\r\\n) | name |
+        +-----------------+------+
+        | 1               | a\\nb |
+        +-----------------+------+"""
+    )
+
+    assert expected == "\n".join(
+        TabularOutputFormatter().format_output(
+            data, iter(headers), format_name="ascii_escaped"
+        )
+    )
+
+
+def test_tabular_output_mysql():
+    """Test the mysql output format."""
+    headers = ["text", "numeric"]
+    data = [
+        ["abc", Decimal(1)],
+        ["defg", Decimal("11.1")],
+        ["hi", Decimal("1.1")],
+        ["Pablo\rß\n", 0],
+    ]
+    expected = dedent(
+        """\
+        +-------+---------+
+        | text  | numeric |
+        +-------+---------+
+        | abc   |       1 |
+        | defg  |    11.1 |
+        | hi    |     1.1 |
+        | Pablo |       0 |
+        | ß     |         |
+        +-------+---------+"""
+    )
+
+    print(expected)
+    print(
+        "\n".join(
+            TabularOutputFormatter().format_output(
+                iter(data), headers, format_name="mysql"
+            )
+        )
+    )
+    assert expected == "\n".join(
+        TabularOutputFormatter().format_output(iter(data), headers, format_name="mysql")
+    )
+
+
+def test_tabular_output_mysql_unicode():
+    """Test the mysql_unicode output format."""
+    headers = ["text", "numeric"]
+    data = [
+        ["abc", Decimal(1)],
+        ["defg", Decimal("11.1")],
+        ["hi", Decimal("1.1")],
+        ["Pablo\rß\n", 0],
+    ]
+    expected = dedent(
+        """\
+        ┌───────┬─────────┐
+        │ text  │ numeric │
+        ├───────┼─────────┤
+        │ abc   │       1 │
+        │ defg  │    11.1 │
+        │ hi    │     1.1 │
+        │ Pablo │       0 │
+        │ ß     │         │
+        └───────┴─────────┘"""
+    )
+
+    print(expected)
+    print(
+        "\n".join(
+            TabularOutputFormatter().format_output(
+                iter(data), headers, format_name="mysql_unicode"
+            )
+        )
+    )
+    assert expected == "\n".join(
+        TabularOutputFormatter().format_output(
+            iter(data), headers, format_name="mysql_unicode"
+        )
     )
 
 
@@ -120,13 +250,7 @@ def test_headless_tabulate_format():
     headers = ["text", "numeric"]
     data = [["a"], ["b"], ["c"]]
     expected = "a\nb\nc"
-    assert expected == "\n".join(
-        TabularOutputFormatter().format_output(
-            iter(data),
-            headers,
-            format_name="minimal",
-        )
-    )
+    assert expected == "\n".join(formatter.format_output(iter(data), headers))
 
 
 def test_unsupported_format():
@@ -138,6 +262,13 @@ def test_unsupported_format():
 
     with pytest.raises(ValueError):
         formatter.format_output((), (), format_name="foobar")
+
+
+def test_supported_json_formats():
+    """Test that the JSONl formats are known."""
+    formatter = TabularOutputFormatter()
+    assert "jsonl" in formatter.supported_formats
+    assert "jsonl_escaped" in formatter.supported_formats
 
 
 def test_tabulate_ansi_escape_in_default_value():
@@ -178,6 +309,18 @@ def test_get_type():
         assert data_type is formatter._get_type(value)
 
 
+@pytest.mark.parametrize(
+    "format_name, expected",
+    [
+        ("csv", ["a,b", "1,2", "3,4"]),
+        ("jsonl", ['{"a":"1","b":"2"}', '{"a":"3","b":"4"}']),
+    ],
+)
+def test_infer_column_types_from_iterator_rows(format_name, expected):
+    rows = (map(str, row) for row in [(1, 2), (3, 4)])
+    assert list(format_output(rows, ["a", "b"], format_name)) == expected
+
+
 def test_provide_column_types():
     """Test that provided column types are passed to preprocessors."""
     expected_column_types = (bool, float)
@@ -209,18 +352,70 @@ def test_enforce_iterable():
     for format_name in formatter.supported_formats:
         formatter.format_name = format_name
         try:
-            formatted = next(formatter.format_output(zip(loremipsum), ["lorem"]))
+            next(formatter.format_output(zip(loremipsum), ["lorem"]))
         except TypeError:
             assert False, "{0} doesn't return iterable".format(format_name)
 
 
-def test_all_text_type():
+@pytest.mark.parametrize(
+    "extra_kwargs",
+    [
+        {},
+        {"style": "default"},
+        {"style": "colorful"},
+    ],
+)
+def test_all_text_type(extra_kwargs):
     """Test the TabularOutputFormatter class."""
     data = [[1, "", None, Decimal(2)]]
     headers = ["col1", "col2", "col3", "col4"]
     output_formatter = TabularOutputFormatter()
     for format_name in output_formatter.supported_formats:
         for row in output_formatter.format_output(
-            iter(data), headers, format_name=format_name
+            iter(data), headers, format_name=format_name, **extra_kwargs
         ):
-            assert isinstance(row, text_type), "not unicode for {}".format(format_name)
+            assert isinstance(row, text_type), "not text for {}".format(format_name)
+
+
+@pytest.mark.parametrize(
+    "column",
+    [
+        [1.2, 10.34],
+        [Decimal("1.2"), Decimal("10.34")],
+        [1, 1.2, Decimal("10.34"), None],
+    ],
+)
+def test_inferred_float_column_type(column):
+    formatter = TabularOutputFormatter()
+    assert formatter._get_column_type(column) is float
+
+
+@pytest.mark.parametrize("number_type", [float, Decimal])
+def test_format_numbers_with_inferred_types(number_type):
+    from cli_helpers.tabular_output.preprocessors import format_numbers
+
+    formatter = TabularOutputFormatter(format_name="psql")
+    output = "\n".join(
+        formatter.format_output(
+            iter([(number_type("123456.78"), number_type("2.5"))]),
+            ["f", "n"],
+            preprocessors=(format_numbers,),
+            float_format=",.2f",
+            disable_numparse=True,
+        )
+    )
+    assert "123,456.78" in output
+    assert "2.50" in output
+
+
+@pytest.mark.parametrize("number_type", [float, Decimal])
+def test_align_decimals_with_inferred_types(number_type):
+    from cli_helpers.tabular_output.preprocessors import align_decimals
+
+    formatter = TabularOutputFormatter()
+    data = [(number_type("1.2"),), (number_type("10.34"),)]
+    result, headers = align_decimals(
+        data, ["n"], column_types=formatter._get_column_types(data)
+    )
+    assert list(result) == [[" 1.2"], ["10.34"]]
+    assert headers == ["n"]

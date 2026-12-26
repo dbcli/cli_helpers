@@ -1,141 +1,327 @@
-Changelog
-=========
+# Changelog
 
-TBD
----
+## Unreleased
 
 * Remove dependency on terminaltables
 * Add psql_unicode table format
 * Add minimal table format
 * Fix pip2 installing py3-only versions
+* Preserve unnamed columns when applying timestamp formats.
 * Add skip_headers argument to csv formatter
 
-Version 2.1.0
--------------
+## Version 3.1.0
+	
+- Apply column date formats to native date, time and datetime values returned by database drivers.
+- Replace Black with Ruff formatting and lint checks (internal).
+- Remove obsolete Python 2 compatibility code (internal).
+- Test and document Linux, macOS, and Windows support (internal).
+- Align decimals and quote whitespace in rows without column headers.
+- Accept iterable column types when aligning decimals and formatting numbers.
+- Escape newlines in column headers too in the formats that escape them in values.
+
+## Version 3.0.1
+
+(released on 2026-12-23)
+
+- Move development tools into a uv-managed dependency group (internal).
+- Apply the table separator style once instead of again on every call, and not to unstyled output.
+- Show how to consume formatted lines in the quickstart and correct the example output (#36).
+- Write `Decimal` values exactly in the `jsonl` formats instead of rounding them to floats, and write NaN and Infinity as `null` so the output is valid JSON.
+
+## Version 3.0.0
+
+(released on 2026-12-23)
+
+This version raises the major: dropping Python support below version 3.11 is a potentially breaking change. The downstream projects will have to choose their pinning strategy accordingly.
+
+- Move package metadata and tool settings to PEP 621 `pyproject.toml`.
+- Derive package versions from Git tags with setuptools-scm.
+- Support Python 3.11 through 3.15.
+- Move tox test configuration into `pyproject.toml` (internal).
+- Preserve iterator rows when aligning decimals or quoting whitespace.
+
+## Version 2.16.0
+
+(released on 2026-12-20)
+
+- Stream vertical output one row at a time instead of buffering all formatted rows.
+- Accept non-sequence header iterables when aligning decimals, quoting whitespace, and formatting timestamps.
+- Preserve column names and row values when passing iterators to `vertical_table()`.
+- Switch packaging configuration to pyproject (internal).
+- Publish package releases to PyPI with GitHub Actions (internal).
+- Add an agents.md file (internal).
+
+## Version 2.15.7
+
+(released on 2026-12-09)
+
+- Fix the quickstart examples for formatter options and iterable inputs.
+- Write values that JSON can't represent, such as datetimes and UUIDs, as strings in the `jsonl` formats instead of failing.
+- Document the formatter's iterator output and fix the API examples.
+
+## Version 2.15.6
+
+(released on 2026-12-01)
+
+- Preserve iterator-based column headers when formatting timestamps.
+
+## Version 2.15.5
+
+(released on 2026-11-25)
+
+- Preserve iterator rows when inferring column types before formatting output.
+
+## Version 2.15.4
+
+(released on 2026-11-23)
+
+- Keep per-call formatter options from changing the defaults for later output.
+
+## Version 2.15.3
+
+(released on 2026-10-28)
+
+- Fix inferred `float` and `Decimal` columns skipping number formatting and decimal alignment.
+
+## Version 2.15.2
+
+(released on 2026-10-15)
+
+- Align vertical table headers containing wide or combining characters.
+- Target Python 3.11 in pre-commit configuration.
+- Update `pytest` to 9.1.1, and other dev requirements.
+
+## Version 2.15.1
+
+(released on 2026-07-25)
+
+- Better handle empty headers in vertical table output.
+
+## Version 2.15.0
+
+(released on 2026-05-16)
+
+- Add `mysql_heavy` table format.
+
+## Version 2.14.0
+
+(released on 2026-04-13)
+
+- Downgrade Pygments requirement to v1.6+, and fix tests to support all versions.
+
+## Version 2.13.0
+
+(released on 2026-04-13)
+
+- Pin Pygments library to older version v2.19.2 to fix tests.
+- Fix dates in changelog.
+
+## Version 2.12.0
+
+(released on 2026-03-21)
+
+- Probe tabulate version for `preserve_whitespace` keyword support.
+
+## Version 2.11.0
+
+(released on 2026-03-05)
+
+- Support and require version 0.10.x of `tabulate`.
+- Pin `tabulate` version more tightly.
+
+## Version 2.10.1
+
+(released on 2026-02-18)
+
+- Update license dates.
+- Change `master` branch references to `main`.
+- Provisional Python 3.6 compatibility (Union syntax).
+
+## Version 2.10.0
+
+(released on 2026-02-09)
+
+- Allow TrueColor Pygments formatters, based on the `COLORTERM` env variable.
+
+## Version 2.9.0
+
+(released on 2026-01-26)
+
+- Add optional `convert_to_undecoded_string` preprocessor.
+
+## Version 2.8.2
+
+(released on 2026-01-26)
+
+- Revert: don't attempt to UTF-8-decode binary values.
+
+## Version 2.8.1
+
+(released on 2026-01-24)
+
+- Don't attempt to UTF-8-decode binary values.
+
+## Version 2.8.0
+
+(released on 2026-01-24)
+
+- Pass `colalign` argument through to `tabulate`.
+
+## Version 2.7.0
+
+(released on 2025-07-28)
+
+- Add `mysql` and `mysql_unicode` output formats which right-align numbers.
+
+## Version 2.6.0
+
+(released on 2025-07-12)
+
+- Register the JSON formats so they are actually usable.
+- Make JSON formats able to encode Decimals and None/NULLs.
+
+## Version 2.5.0
+
+(released on 2025-07-10)
+
+- Added noheader CSV and TSV output formats.
+- Added `jsonl` and `jsonl_escaped` output formats.
+
+## Version 2.4.0
+
+(released on 2025-03-10)
+
+- Added format_timestamps preprocessor for per-column date/time formatting.
+
+## Version 2.3.1
+
+- Don't escape newlines in `ascii` tables, and add `ascii_escaped` table format.
+- Updated tabulate version to latest, to fix ImportError in pgcli.
+
+## Version 2.2.1
+
+(released on 2022-01-17)
+
+- Fix pygments tokens passed as strings
+
+## Version 2.2.0
+
+(released on 2021-08-27)
+
+- Remove dependency on terminaltables
+- Add psql_unicode table format
+- Add minimal table format
+- Fix pip2 installing py3-only versions
+- Format unprintable bytes (eg 0x00, 0x01) as hex
+
+## Version 2.1.0
 
 (released on 2020-07-29)
 
-* Speed up output styling of tables.
+- Speed up output styling of tables.
 
-Version 2.0.1
--------------
+## Version 2.0.1
 
 (released on 2020-05-27)
 
-* Fix newline escaping in plain-text formatters (ascii, double, github)
-* Use built-in unittest.mock instead of mock.
+- Fix newline escaping in plain-text formatters (ascii, double, github)
+- Use built-in unittest.mock instead of mock.
 
-Version 2.0.0
--------------
+## Version 2.0.0
 
 (released on 2020-05-26)
 
-* Remove Python 2.7 and 3.5.
-* Style config for missing value.
+- Remove Python 2.7 and 3.5.
+- Style config for missing value.
 
-Version 1.2.1
--------------
+## Version 1.2.1
 
 (released on 2019-06-09)
 
-* Pin Pygments to >= 2.4.0 for tests.
-* Remove Python 3.4 from tests and Trove classifier.
-* Add an option to skip truncating multi-line strings.
-* When truncating long strings, add ellipsis.
+- Pin Pygments to >= 2.4.0 for tests.
+- Remove Python 3.4 from tests and Trove classifier.
+- Add an option to skip truncating multi-line strings.
+- When truncating long strings, add ellipsis.
 
-Version 1.2.0
--------------
+## Version 1.2.0
 
 (released on 2019-04-05)
 
-* Run tests on Python 3.7.
-* Use twine check during packaging tests.
-* Rename old tsv format to csv-tab (because it add quotes), introduce new tsv output adapter.
-* Truncate long fields for tabular display.
-* Return the supported table formats as unicode.
-* Override tab with 4 spaces for terminal tables.
+- Fix issue with writing non-ASCII characters to config files.
+- Run tests on Python 3.7.
+- Use twine check during packaging tests.
+- Rename old tsv format to csv-tab (because it add quotes), introduce new tsv output adapter.
+- Truncate long fields for tabular display.
+- Return the supported table formats as unicode.
+- Override tab with 4 spaces for terminal tables.
 
-Version 1.1.0
--------------
+## Version 1.1.0
 
 (released on 2018-10-18)
 
-* Adds config file reading/writing.
-* Style formatted tables with Pygments (optional).
+- Adds config file reading/writing.
+- Style formatted tables with Pygments (optional).
 
-Version 1.0.2
--------------
+## Version 1.0.2
 
 (released on 2018-04-07)
 
-* Copy unit test from pgcli
-* Use safe float for unit test
-* Move strip_ansi from tests.utils to cli_helpers.utils
+- Copy unit test from pgcli
+- Use safe float for unit test
+- Move strip_ansi from tests.utils to cli_helpers.utils
 
-Version 1.0.1
--------------
+## Version 1.0.1
 
 (released on 2017-11-27)
 
-* Output all unicode for terminaltables, add unit test.
+- Output all unicode for terminaltables, add unit test.
 
-Version 1.0.0
--------------
+## Version 1.0.0
 
 (released on 2017-10-11)
 
-* Output as generator
-* Use backports.csv only for py2
-* Require tabulate as a dependency instead of using vendored module.
-* Drop support for Python 3.3.
+- Output as generator
+- Use backports.csv only for py2
+- Require tabulate as a dependency instead of using vendored module.
+- Drop support for Python 3.3.
 
-
-Version 0.2.3
--------------
+## Version 0.2.3
 
 (released on 2017-08-01)
 
-* Fix unicode error on Python 2 with newlines in output row.
-* Fixes to accept iterator.
+- Fix unicode error on Python 2 with newlines in output row.
+- Fixes to accept iterator.
 
-
-Version 0.2.2
--------------
+## Version 0.2.2
 
 (released on 2017-07-16)
 
-* Fix IndexError from being raised with uneven rows.
+- Fix IndexError from being raised with uneven rows.
 
-
-Version 0.2.1
--------------
+## Version 0.2.1
 
 (released on 2017-07-11)
 
-* Run tests on macOS via Travis.
-* Fix unicode issues on Python 2 (csv and styling output).
+- Run tests on macOS via Travis.
+- Fix unicode issues on Python 2 (csv and styling output).
 
-
-Version 0.2.0
--------------
+## Version 0.2.0
 
 (released on 2017-06-23)
 
-* Make vertical table separator more customizable.
-* Add format numbers preprocessor.
-* Add test coverage reports.
-* Add ability to pass additional preprocessors when formatting output.
-* Don't install tests.tabular_output.
-* Add .gitignore
-* Coverage for tox tests.
-* Style formatted output with Pygments (optional).
-* Fix issue where tabulate can't handle ANSI escape codes in default values.
-* Run tests on Windows via Appveyor.
+- Make vertical table separator more customizable.
+- Add format numbers preprocessor.
+- Add test coverage reports.
+- Add ability to pass additional preprocessors when formatting output.
+- Don't install tests.tabular_output.
+- Add .gitignore
+- Coverage for tox tests.
+- Style formatted output with Pygments (optional).
+- Fix issue where tabulate can't handle ANSI escape codes in default values.
+- Run tests on Windows via Appveyor.
 
-
-Version 0.1.0
--------------
+## Version 0.1.0
 
 (released on 2017-05-01)
 
-* Pretty print tabular data using a variety of formatting libraries.
+- Pretty print tabular data using a variety of formatting libraries.

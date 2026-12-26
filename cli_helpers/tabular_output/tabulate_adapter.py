@@ -3,19 +3,26 @@
 
 from __future__ import unicode_literals
 
-from cli_helpers.utils import filter_dict_by_key
-from cli_helpers.compat import Terminal256Formatter, StringIO
-from .preprocessors import (
-    convert_to_string,
-    truncate_string,
-    override_missing_value,
-    style_output,
-    HAS_PYGMENTS,
-    escape_newlines,
-)
+import os
 
 import tabulate
 
+from cli_helpers.compat import (
+    StringIO,
+    Terminal256Formatter,
+    TerminalTrueColorFormatter,
+    Token,
+)
+from cli_helpers.utils import filter_dict_by_key, version_as_tuple
+
+from .preprocessors import (
+    HAS_PYGMENTS,
+    convert_to_string,
+    escape_newlines,
+    override_missing_value,
+    style_output,
+    truncate_string,
+)
 
 tabulate.MIN_PADDING = 0
 
@@ -52,8 +59,59 @@ tabulate._table_formats["ascii"] = tabulate.TableFormat(
     with_header_hide=None,
 )
 
+tabulate._table_formats["ascii_escaped"] = tabulate.TableFormat(
+    lineabove=tabulate.Line("+", "-", "+", "+"),
+    linebelowheader=tabulate.Line("+", "-", "+", "+"),
+    linebetweenrows=None,
+    linebelow=tabulate.Line("+", "-", "+", "+"),
+    headerrow=tabulate.DataRow("|", "|", "|"),
+    datarow=tabulate.DataRow("|", "|", "|"),
+    padding=1,
+    with_header_hide=None,
+)
+
+tabulate._table_formats["mysql"] = tabulate.TableFormat(
+    lineabove=tabulate.Line("+", "-", "+", "+"),
+    linebelowheader=tabulate.Line("+", "-", "+", "+"),
+    linebetweenrows=None,
+    linebelow=tabulate.Line("+", "-", "+", "+"),
+    headerrow=tabulate.DataRow("|", "|", "|"),
+    datarow=tabulate.DataRow("|", "|", "|"),
+    padding=1,
+    with_header_hide=None,
+)
+
+tabulate._table_formats["mysql_unicode"] = tabulate.TableFormat(
+    lineabove=tabulate.Line("┌", "─", "┬", "┐"),
+    linebelowheader=tabulate.Line("├", "─", "┼", "┤"),
+    linebetweenrows=None,
+    linebelow=tabulate.Line("└", "─", "┴", "┘"),
+    headerrow=tabulate.DataRow("│", "│", "│"),
+    datarow=tabulate.DataRow("│", "│", "│"),
+    padding=1,
+    with_header_hide=None,
+)
+
+tabulate._table_formats["mysql_heavy"] = tabulate.TableFormat(
+    lineabove=tabulate.Line("┏", "━", "┳", "┓"),
+    linebelowheader=tabulate.Line("┣", "━", "╋", "┫"),
+    linebetweenrows=None,
+    linebelow=tabulate.Line("┗", "━", "┻", "┛"),
+    headerrow=tabulate.DataRow("┃", "┃", "┃"),
+    datarow=tabulate.DataRow("┃", "┃", "┃"),
+    padding=1,
+    with_header_hide=None,
+)
+
 # "minimal" is the same as "plain", but without headers
 tabulate._table_formats["minimal"] = tabulate._table_formats["plain"]
+
+tabulate.multiline_formats["psql_unicode"] = "psql_unicode"
+tabulate.multiline_formats["double"] = "double"
+tabulate.multiline_formats["ascii"] = "ascii"
+tabulate.multiline_formats["minimal"] = "minimal"
+tabulate.multiline_formats["mysql"] = "mysql"
+tabulate.multiline_formats["mysql_unicode"] = "mysql_unicode"
 
 supported_markup_formats = (
     "mediawiki",
@@ -66,6 +124,7 @@ supported_markup_formats = (
 )
 supported_table_formats = (
     "ascii",
+    "ascii_escaped",
     "plain",
     "simple",
     "minimal",
@@ -78,12 +137,27 @@ supported_table_formats = (
     "rst",
     "github",
     "double",
+    "mysql",
+    "mysql_unicode",
+    "mysql_heavy",
 )
 
 supported_formats = supported_markup_formats + supported_table_formats
 
-default_kwargs = {"ascii": {"numalign": "left"}}
+default_kwargs = {
+    "ascii": {"numalign": "left"},
+    "ascii_escaped": {"numalign": "left"},
+    "mysql": {"numalign": "right"},
+    "mysql_unicode": {"numalign": "right"},
+}
 headless_formats = ("minimal",)
+
+# The unstyled table formats, saved before a style is applied to them.
+_unstyled_table_formats = {}
+
+
+def has_new_preserve_whitespace_arg():
+    return version_as_tuple(tabulate.__version__) >= (0, 10, 0)
 
 
 def get_preprocessors(format_name):
@@ -105,15 +179,16 @@ def style_output_table(format_name=""):
         data,
         headers,
         style=None,
-        table_separator_token="Token.Output.TableSeparator",
-        **_
+        table_separator_token=Token.Output.TableSeparator,
+        **_,
     ):
         """Style the *table* a(e.g. bold, italic, and colors)
 
         .. NOTE::
             This requires the `Pygments <http://pygments.org/>`_ library to
             be installed. You can install it with CLI Helpers as an extra::
-                $ pip install cli_helpers[styles]
+
+                $ uv pip install cli_helpers[styles]
 
         Example usage::
 
@@ -145,7 +220,10 @@ def style_output_table(format_name=""):
 
         """
         if style and HAS_PYGMENTS and format_name in supported_table_formats:
-            formatter = Terminal256Formatter(style=style)
+            if "truecolor" in os.getenv("COLORTERM", "").lower():
+                formatter = TerminalTrueColorFormatter(style=style)
+            else:
+                formatter = Terminal256Formatter(style=style)
 
             def style_field(token, field):
                 """Get the styled text for a *field* using *token* type."""
@@ -166,9 +244,13 @@ def style_output_table(format_name=""):
                     )
                 return elt
 
-            srcfmt = tabulate._table_formats[format_name]
+            srcfmt = _unstyled_table_formats.setdefault(
+                format_name, tabulate._table_formats[format_name]
+            )
             newfmt = tabulate.TableFormat(*(addColorInElt(val) for val in srcfmt))
             tabulate._table_formats[format_name] = newfmt
+        elif format_name in _unstyled_table_formats:
+            tabulate._table_formats[format_name] = _unstyled_table_formats[format_name]
 
         return iter(data), headers
 
@@ -177,14 +259,24 @@ def style_output_table(format_name=""):
 
 def adapter(data, headers, table_format=None, preserve_whitespace=False, **kwargs):
     """Wrap tabulate inside a function for TabularOutputFormatter."""
-    keys = ("floatfmt", "numalign", "stralign", "showindex", "disable_numparse")
+    keys = (
+        "floatfmt",
+        "numalign",
+        "stralign",
+        "showindex",
+        "disable_numparse",
+        "colalign",
+    )
     tkwargs = {"tablefmt": table_format}
     tkwargs.update(filter_dict_by_key(kwargs, keys))
 
     if table_format in supported_markup_formats:
         tkwargs.update(numalign=None, stralign=None)
 
-    tabulate.PRESERVE_WHITESPACE = preserve_whitespace
+    if has_new_preserve_whitespace_arg():
+        tkwargs.update(preserve_whitespace=preserve_whitespace)
+    else:
+        tabulate.PRESERVE_WHITESPACE = preserve_whitespace
 
     tkwargs.update(default_kwargs.get(table_format, {}))
     if table_format in headless_formats:
