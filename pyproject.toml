@@ -34,6 +34,10 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/dbcli/cli_helpers"
+Documentation = "https://cli-helpers.readthedocs.io/en/latest/"
+Source = "https://github.com/dbcli/cli_helpers"
+Issues = "https://github.com/dbcli/cli_helpers/issues"
+Changelog = "https://github.com/dbcli/cli_helpers/blob/main/CHANGELOG"
 
 [project.optional-dependencies]
 styles = ["Pygments >=1.6"]

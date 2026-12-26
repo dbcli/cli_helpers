@@ -19,7 +19,8 @@ GitHub Action version bumps.
 - CLI Helpers: PEP 621, setuptools-scm, package discovery, and tag-verified
   publishing were ported in
   [dbcli/cli_helpers#143](https://github.com/dbcli/cli_helpers/pull/143).
-  Metadata currently has only a Homepage URL; revisit URLs below.
+  Project URLs now include Homepage, Documentation, Source, Issues, and
+  Changelog.
 
 ### Development dependencies and uv
 
@@ -89,9 +90,16 @@ GitHub Action version bumps.
   applied `uv audit` recommendations; [#2246](https://github.com/dbcli/mycli/pull/2246)
   added a Dependabot cooldown; [#2443](https://github.com/dbcli/mycli/pull/2443)
   updated tox-related tools for audit results.
-- CLI Helpers: audit and update policy are relevant, but mycli's
-  application-specific pins are not. Review CLI Helpers' own advisories and
-  choose a modest update policy.
+- CLI Helpers: added Documentation, Source, Issues, and Changelog project
+  URLs, and configured Dependabot to check Python project files and GitHub
+  Actions daily with a seven-day cooldown for version updates (security
+  updates are not delayed). `uv audit --no-dev` found no known vulnerabilities
+  in the runtime and optional dependency set. The full audit found two Docutils
+  advisories in the development dependency graph on Python 3.11 and 3.12:
+  compatible Sphinx 9.0.4 and 9.1.1 require `docutils<0.23`, while the fix is
+  in 0.23.1. Sphinx 9.2.0 allows fixed Docutils but requires Python 3.13 or
+  newer. Re-audit when Sphinx supports fixed Docutils on Python 3.11 and 3.12;
+  do not override the upstream constraint.
 
 ### Type checking and CI reuse
 
@@ -133,12 +141,3 @@ are not assumed to apply here.
    - Do not gate releases until the check is stable. Add `py.typed` only after
      CLI Helpers intentionally commits to inline types as a supported public
      API and its exported surface is substantially annotated.
-
-2. **Improve metadata and dependency maintenance.**
-   - Add Documentation, Source, Issues, and Changelog URLs under
-     `[project.urls]` in [pyproject.toml](./pyproject.toml).
-   - Run `uv audit` against CLI Helpers' own dependency set and address
-     actionable findings without copying mycli's application-specific pins.
-   - Consider a one-week Dependabot cooldown for dependency updates; do not
-     copy routine dependency or GitHub Action version bumps as one-time
-     modernization tasks.
