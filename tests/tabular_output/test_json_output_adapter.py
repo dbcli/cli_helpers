@@ -10,7 +10,7 @@ from decimal import Decimal
 
 import pytest
 
-from cli_helpers.tabular_output import json_output_adapter
+from cli_helpers.tabular_output import format_output, json_output_adapter
 
 
 def test_jsonl_wrapper():
@@ -132,3 +132,22 @@ def test_nested_numbers_with_jsonl():
     headers = ["arr", "obj"]
     output = json_output_adapter.adapter(iter(data), headers, table_format="jsonl")
     assert "\n".join(output) == """{"arr":[1.5,null],"obj":{"a":2,"b":[1,null]}}"""
+
+
+@pytest.mark.parametrize("table_format", ["jsonl", "jsonl_escaped"])
+@pytest.mark.parametrize(
+    "headers, keys",
+    [
+        (["id", "name", "id"], ["id", "name", "id_1"]),
+        (["id", "id", "id"], ["id", "id_1", "id_2"]),
+        (["id", "id", "id_1"], ["id", "id_2", "id_1"]),
+        ([b"id", "id", "ID"], ["id", "id_1", "ID"]),
+        ([1, "1", None], ["1", "1_1", "null"]),
+    ],
+)
+def test_repeated_column_names_with_jsonl(table_format, headers, keys):
+    """Test that the values of repeated column names are all written."""
+    data = [["a", "b", "c"], ["d", "e", "f"]]
+    output = format_output(iter(data), headers, format_name=table_format)
+    rows = [json.loads(row, object_pairs_hook=list) for row in output]
+    assert rows == [list(zip(keys, row)) for row in data]
