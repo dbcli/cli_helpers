@@ -15,7 +15,7 @@ from cli_helpers.compat import (
     StringIO,
     Terminal256Formatter,
     TerminalTrueColorFormatter,
-    binary_type,
+    binary_types,
     text_type,
 )
 
@@ -26,12 +26,14 @@ def materialize_rows(data):
 
 
 def bytes_to_string(b):
-    """Convert bytes *b* to a string.
+    """Convert bytes or a memoryview to a string.
 
     Hexlify bytes that can't be decoded.
 
     """
-    if isinstance(b, binary_type):
+    if isinstance(b, binary_types):
+        if isinstance(b, memoryview):
+            b = b.tobytes()
         needs_hex = False
         try:
             result = b.decode("utf8")
@@ -46,19 +48,15 @@ def bytes_to_string(b):
 
 
 def to_hex_if_bin(b):
-    """Convert bytes *b* to a string.
-
-    Pass b through if not bytes.
-
-    """
-    if isinstance(b, binary_type):
-        return "0x" + binascii.hexlify(b).decode("ascii")
+    """Convert bytes or a memoryview to hex and pass other values through."""
+    if isinstance(b, binary_types):
+        return "0x" + binascii.hexlify(bytes(b)).decode("ascii")
     return b
 
 
 def to_string(value):
     """Convert *value* to a string."""
-    if isinstance(value, binary_type):
+    if isinstance(value, binary_types):
         return bytes_to_string(value)
     else:
         return text_type(value)
@@ -71,7 +69,7 @@ def to_undecoded_string(value):
     # * Nones are preserved in formats such as CSV
     if value is None:
         return None
-    elif isinstance(value, binary_type):
+    elif isinstance(value, binary_types):
         return to_hex_if_bin(value)
     else:
         return text_type(value)
