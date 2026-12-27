@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Apply column date formats to extended ISO time-only strings returned by database drivers.
 - Preserve unnamed columns when applying timestamp formats.
 - Write every value of repeated column names in the `jsonl` formats: a second `id` becomes `id_1`.
 - Add Documentation, Source, Issues, and Changelog project URLs (internal).
