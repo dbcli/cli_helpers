@@ -42,6 +42,8 @@ def test_tsv_headerless_wrapper():
 @pytest.mark.parametrize(
     "value, escaped",
     [
+        ("a\0b", r"a\0b"),
+        (r"a\0b", r"a\\0b"),
         ("C:\\new", r"C:\\new"),
         ("C:\new", r"C:\new"),
         ("C:\\temp", r"C:\\temp"),
@@ -50,7 +52,7 @@ def test_tsv_headerless_wrapper():
     ],
 )
 def test_tsv_escapes_backslashes(value, escaped):
-    """Test that a backslash can be told apart from an escaped newline or tab."""
+    """Test that a backslash can be told apart from an escaped NUL, newline or tab."""
     data = [[value, "1"]]
     headers = [value, "number"]
     output = tsv_output_adapter.adapter(data, headers, table_format="tsv")

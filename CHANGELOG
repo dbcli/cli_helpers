@@ -6,6 +6,7 @@
 - Write every value of repeated column names in the `jsonl` formats: a second `id` becomes `id_1`.
 - Add Documentation, Source, Issues, and Changelog project URLs (internal).
 - Escape backslashes in the `tsv` formats, so that `C:\new` can't be read as a newline.
+- Escape NUL bytes as `\0` in TSV headers and values, like the MySQL batch client.
 
 ## Version 3.1.0
 	
