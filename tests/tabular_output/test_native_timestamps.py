@@ -1,6 +1,10 @@
 """Test timestamp formats with values returned by database drivers."""
 
+import sqlite3
+from contextlib import closing
 from datetime import date, datetime, time, timezone
+
+import pytest
 
 from cli_helpers.tabular_output import format_output
 from cli_helpers.tabular_output.preprocessors import format_timestamps
@@ -51,3 +55,48 @@ def test_format_timestamp_cells_with_partial_headers():
 
     assert list(result) == [["13/02/2025", "2025-02-14T10:05:00"], ["15/02/2025"]]
     assert list(headers) == ["created"]
+
+
+@pytest.mark.parametrize(
+    "value, date_format, expected",
+    [
+        ("09:05:30", "%H:%M", "09:05"),
+        ("T09:05:30", "%H:%M", "09:05"),
+        ("13:20", "%H:%M:%S", "13:20:00"),
+        ("09:05:30.125", "%H:%M:%S.%f", "09:05:30.125000"),
+        ("09:05:30+05:30", "%H:%M %z", "09:05 +0530"),
+        ("09:05:30Z", "%H:%M %z", "09:05 +0000"),
+        ("2025-02-13", "%d/%m/%Y", "13/02/2025"),
+        ("2025-02-13T09:05:30", "%H:%M", "09:05"),
+        ("12", "%H:%M", "12"),
+        ("1234", "%H:%M", "1234"),
+        ("123456", "%H:%M", "123456"),
+        ("1234+05:00", "%H:%M", "1234+05:00"),
+        ("not:time", "%H:%M", "not:time"),
+        ("unknown", "%H:%M", "unknown"),
+        ("24:00", "%H:%M", "24:00"),
+        (None, "%H:%M", None),
+        (930, "%H:%M", 930),
+    ],
+)
+def test_format_iso_time_strings(value, date_format, expected):
+    result, _ = format_timestamps(
+        [(value, value)], ["clock", "unchanged"], {"clock": date_format}
+    )
+    assert list(result) == [[expected, value]]
+
+
+def test_format_time_strings_from_sqlite_in_csv():
+    with closing(sqlite3.connect(":memory:")) as db:
+        rows = db.execute(
+            "SELECT time('09:05:30') AS clock, time('13:20:45') AS afternoon"
+        )
+        headers = [description[0] for description in rows.description]
+        output = format_output(
+            rows,
+            headers,
+            "csv",
+            preprocessors=(format_timestamps,),
+            column_date_formats={"clock": "%H:%M", "afternoon": "%H:%M"},
+        )
+        assert list(output) == ["clock,afternoon", "09:05,13:20"]
