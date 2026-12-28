@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Support display of Postgres `memoryview` values.
 - Preserve unnamed columns when applying timestamp formats.
 - Write every value of repeated column names in the `jsonl` formats: a second `id` becomes `id_1`.
 - Speed up JSONL output for wide results with many repeated column names.

@@ -14,6 +14,7 @@ MAC = sys.platform == "darwin"
 
 text_type = str
 binary_type = bytes
+coercible_to_binary_types = (bytes, memoryview)
 int_types = (int,)
 
 
