@@ -34,15 +34,20 @@ def _unique_keys(headers):
     """Number repeated column names, since a JSON object would keep only the
     last value: a second "id" becomes "id_1"."""
     names = [_encode_key(header) for header in headers]
-    keys = {}  # used as an ordered set
+    reserved = set(names)
+    next_suffix = {}
+    keys = []
     for name in names:
         key = name
-        suffix = 0
-        while key in keys or (suffix and key in names):
-            suffix += 1
+        suffix = next_suffix.get(name, 0)
+        if suffix:
+            # Leave original column names available even if they come later.
+            while f"{name}_{suffix}" in reserved:
+                suffix += 1
             key = f"{name}_{suffix}"
-        keys[key] = None
-    return list(keys)
+        next_suffix[name] = suffix + 1
+        keys.append(key)
+    return keys
 
 
 def _encode_value(value, encoder):
