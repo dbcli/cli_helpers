@@ -417,21 +417,22 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
         if name not in column_date_formats:
             return value
         try:
-            # datetime is a subclass of date, so this also preserves its time and timezone.
-            if not isinstance(value, (date, time)):
-                try:
-                    value = datetime.fromisoformat(value)
-                except ValueError:
-                    # Time-only values such as SQLite's TIME() results aren't
-                    # datetimes. Require an hour/minute separator to avoid
-                    # interpreting previously unchanged numeric strings as times.
-                    if value.removeprefix("T")[2:3] != ":":
-                        raise
+            if isinstance(value, str):
+                clock = value.removeprefix("T")
+                # Require extended ISO time to avoid changing numeric strings.
+                if clock[2:3] == ":":
+                    # Preserve end-of-day 24:00 rather than render it as 00:00.
+                    if clock.startswith("24:"):
+                        return value
                     value = time.fromisoformat(value)
-            return value.strftime(column_date_formats[name])
+                else:
+                    value = datetime.fromisoformat(value)
+            # datetime is a subclass of date.
+            if isinstance(value, (date, time)):
+                return value.strftime(column_date_formats[name])
         except (ValueError, TypeError):
-            # not a date
-            return value
+            pass
+        return value
 
     data = (
         [
