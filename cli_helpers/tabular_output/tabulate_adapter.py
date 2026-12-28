@@ -19,6 +19,7 @@ from .preprocessors import (
     HAS_PYGMENTS,
     convert_to_string,
     escape_newlines,
+    escape_pipes,
     override_missing_value,
     style_output,
     truncate_string,
@@ -152,6 +153,9 @@ default_kwargs = {
 }
 headless_formats = ("minimal",)
 
+# In Markdown, a table row is a single line and "|" always ends a cell.
+markdown_formats = ("pipe", "github")
+
 # The unstyled table formats, saved before a style is applied to them.
 _unstyled_table_formats = {}
 
@@ -168,6 +172,12 @@ def get_preprocessors(format_name):
         style_output,
     )
 
+    if format_name in markdown_formats:
+        return common_formatters + (
+            escape_pipes,
+            escape_newlines,
+            style_output_table(format_name),
+        )
     if tabulate.multiline_formats.get(format_name):
         return common_formatters + (style_output_table(format_name),)
     else:

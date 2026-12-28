@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """These preprocessor functions are used to process data prior to output."""
 
+import re
 import string
 from collections.abc import Sequence
 from datetime import date, datetime, time
@@ -148,6 +149,30 @@ def escape_newlines(data, headers, **_):
     def escape(value):
         if isinstance(value, text_type):
             return value.replace("\r", r"\r").replace("\n", r"\n")
+        return value
+
+    return (
+        ([escape(v) for v in row] for row in data),
+        [escape(h) for h in headers],
+    )
+
+
+def escape_pipes(data, headers, **_):
+    """Escape pipe characters (| -> \\|) in *data* and *headers*
+
+    Backslashes right before a pipe are doubled, so that Markdown shows a value
+    that already contains ``\\|`` unchanged.
+
+    :param iterable data: An :term:`iterable` (e.g. list) of rows.
+    :param iterable headers: The column headers.
+    :return: The processed data and headers.
+    :rtype: tuple
+
+    """
+
+    def escape(value):
+        if isinstance(value, text_type):
+            return re.sub(r"(\\*)\|", r"\1\1\\|", value)
         return value
 
     return (
