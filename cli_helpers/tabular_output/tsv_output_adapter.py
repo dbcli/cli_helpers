@@ -13,7 +13,7 @@ supported_formats = ("tsv", "tsv_noheader")
 preprocessors = (override_missing_value, bytes_to_string, convert_to_string)
 
 # As the mysql client does in batch mode. The backslash must be first.
-_ESCAPES = (("\\", r"\\"), ("\n", r"\n"), ("\t", r"\t"))
+_ESCAPES = (("\\", r"\\"), ("\0", r"\0"), ("\n", r"\n"), ("\t", r"\t"))
 
 
 def adapter(data, headers, table_format="tsv", **kwargs):
