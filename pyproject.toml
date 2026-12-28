@@ -54,7 +54,7 @@ dev = [
     "readme_renderer[md]",
     "ruff==0.17.8",
     "Sphinx>=8.2.0",
-    "tox~=4.64.9",
+    "tox>=4.64.9,<4.72.0",
     "twine>=6.1.0",
 ]
 
