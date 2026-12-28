@@ -49,7 +49,7 @@ dev = [
     "codecov~=2.1.13",
     "coverage~=7.16.2",
     "Pygments>=1.6",
-    "pytest~=9.1.1",
+    "pytest>=9.1.1,<9.3.0",
     "pytest-cov~=7.1.0",
     "readme_renderer[md]",
     "ruff==0.17.8",
