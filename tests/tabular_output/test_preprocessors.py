@@ -104,9 +104,18 @@ def test_override_tab_value():
 
 def test_escape_pipes():
     """Test the escape_pipes() function."""
-    data = [["a|b", 1], ["||", None]]
+    data = [["a|b", 1], ["||", None], [r"a\|b", 2], [r"a\\|b", 3], [r"a\b", 4]]
     headers = ["h|1", "n"]
-    expected = ([[r"a\|b", 1], [r"\|\|", None]], [r"h\|1", "n"])
+    expected = (
+        [
+            [r"a\|b", 1],
+            [r"\|\|", None],
+            [r"a\\\|b", 2],
+            [r"a\\\\\|b", 3],
+            [r"a\b", 4],
+        ],
+        [r"h\|1", "n"],
+    )
     results = escape_pipes(data, headers)
 
     assert expected == (list(results[0]), results[1])
