@@ -8,6 +8,7 @@ from collections.abc import Sequence
 
 from cli_helpers.compat import (
     binary_type,
+    coercible_to_binary_types,
     float_types,
     int_types,
     text_type,
@@ -195,7 +196,7 @@ class TabularOutputFormatter(object):
             return int
         elif type(value) in float_types:
             return float
-        elif isinstance(value, binary_type):
+        elif isinstance(value, coercible_to_binary_types):
             return binary_type
         else:
             return text_type

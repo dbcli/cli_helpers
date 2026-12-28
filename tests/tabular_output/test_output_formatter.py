@@ -10,6 +10,7 @@ import pytest
 
 from cli_helpers.compat import binary_type, text_type
 from cli_helpers.tabular_output import TabularOutputFormatter, format_output
+from cli_helpers.tabular_output.preprocessors import convert_to_undecoded_string
 from cli_helpers.utils import strip_ansi
 
 
@@ -300,6 +301,7 @@ def test_get_type():
         (1, int),
         (2.0, float),
         (b"binary", binary_type),
+        (memoryview(b"binary"), binary_type),
         ("text", text_type),
         (None, type(None)),
         ((), text_type),
@@ -319,6 +321,27 @@ def test_get_type():
 def test_infer_column_types_from_iterator_rows(format_name, expected):
     rows = (map(str, row) for row in [(1, 2), (3, 4)])
     assert list(format_output(rows, ["a", "b"], format_name)) == expected
+
+
+@pytest.mark.parametrize("format_name", ["csv", "jsonl", "vertical"])
+def test_memoryview_output(format_name):
+    """Psycopg 2 returns bytea columns as memoryviews."""
+    headers = ["id", "payload"]
+    rows = [(1, b"hello"), (2, b"\x00\xff"), (3, None)]
+    views = [(i, memoryview(b) if b is not None else None) for i, b in rows]
+    assert list(format_output(views, headers, format_name)) == list(
+        format_output(rows, headers, format_name)
+    )
+
+
+def test_undecoded_memoryview_output():
+    output = format_output(
+        [(memoryview(b"a-b")[::2],)],
+        ["payload"],
+        "csv",
+        preprocessors=(convert_to_undecoded_string,),
+    )
+    assert list(output) == ["payload", "0x6162"]
 
 
 def test_provide_column_types():

@@ -151,3 +151,11 @@ def test_repeated_column_names_with_jsonl(table_format, headers, keys):
     output = format_output(iter(data), headers, format_name=table_format)
     rows = [json.loads(row, object_pairs_hook=list) for row in output]
     assert rows == [list(zip(keys, row)) for row in data]
+
+
+def test_repeated_column_names_skip_reserved_suffixes():
+    headers = ["id", "id", "id_1", "id", "id_3", "id_1", "id"]
+    keys = ["id", "id_2", "id_1", "id_4", "id_3", "id_1_1", "id_5"]
+    row = list(range(len(headers)))
+    output = format_output([row], headers, format_name="jsonl")
+    assert json.loads(next(output), object_pairs_hook=list) == list(zip(keys, row))

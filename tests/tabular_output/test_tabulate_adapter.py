@@ -75,6 +75,23 @@ def test_tabulate_wrapper():
     )
 
 
+@pytest.mark.parametrize(
+    "format_name, separator",
+    [("github", "|------|----|"), ("pipe", "|:-----|---:|")],
+)
+def test_markdown_values_stay_in_their_cell(format_name, separator):
+    """Newlines and pipes in a value must not add a row or a cell."""
+    formatter = TabularOutputFormatter(format_name)
+    output = formatter.format_output([["x\ny", 1], ["a|b", 22]], ["h|1", "n"])
+    assert "\n".join(output) == dedent(
+        rf"""
+        | h\|1 |  n |
+        {separator}
+        | x\ny |  1 |
+        | a\|b | 22 |"""
+    ).lstrip("\n")
+
+
 def test_markup_format():
     """Test that markup formats do not have number align or string align."""
     data = [["abc", 1], ["d", 456]]
