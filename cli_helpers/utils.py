@@ -15,7 +15,7 @@ from cli_helpers.compat import (
     StringIO,
     Terminal256Formatter,
     TerminalTrueColorFormatter,
-    binary_types,
+    coercible_to_binary_types,
     text_type,
 )
 
@@ -31,7 +31,7 @@ def bytes_to_string(b):
     Hexlify bytes that can't be decoded.
 
     """
-    if isinstance(b, binary_types):
+    if isinstance(b, coercible_to_binary_types):
         if isinstance(b, memoryview):
             b = b.tobytes()
         needs_hex = False
@@ -49,14 +49,14 @@ def bytes_to_string(b):
 
 def to_hex_if_bin(b):
     """Convert bytes or a memoryview to hex and pass other values through."""
-    if isinstance(b, binary_types):
+    if isinstance(b, coercible_to_binary_types):
         return "0x" + binascii.hexlify(bytes(b)).decode("ascii")
     return b
 
 
 def to_string(value):
     """Convert *value* to a string."""
-    if isinstance(value, binary_types):
+    if isinstance(value, coercible_to_binary_types):
         return bytes_to_string(value)
     else:
         return text_type(value)
@@ -69,7 +69,7 @@ def to_undecoded_string(value):
     # * Nones are preserved in formats such as CSV
     if value is None:
         return None
-    elif isinstance(value, binary_types):
+    elif isinstance(value, coercible_to_binary_types):
         return to_hex_if_bin(value)
     else:
         return text_type(value)

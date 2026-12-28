@@ -2,11 +2,11 @@
 
 ## Unreleased
 
+- Support display of Postgres `memoryview` values.
 - Preserve unnamed columns when applying timestamp formats.
 - Write every value of repeated column names in the `jsonl` formats: a second `id` becomes `id_1`.
 - Add Documentation, Source, Issues, and Changelog project URLs (internal).
 - Escape backslashes in the `tsv` formats, so that `C:\new` can't be read as a newline.
-- Format `memoryview` values like `bytes` so binary columns show their contents instead of a memory address.
 
 ## Version 3.1.0
 	
