@@ -11,6 +11,7 @@
 - Escape NUL bytes as `\0` in TSV headers and values, like the MySQL batch client.
 - Instruct agents to append changelog entries in order.
 - Escape newlines and pipes in the `github` and `pipe` formats, so that they can't break the Markdown table.
+- Preserve binary values inside arrays and objects in both JSONL formats.
 
 ## Version 3.1.0
 
