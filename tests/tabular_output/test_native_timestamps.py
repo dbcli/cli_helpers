@@ -75,6 +75,8 @@ def test_format_timestamp_cells_with_partial_headers():
         ("not:time", "%H:%M", "not:time"),
         ("unknown", "%H:%M", "unknown"),
         ("24:00", "%H:%M", "24:00"),
+        ("T24:00", "%H:%M", "T24:00"),
+        ("24:00:00Z", "%H:%M", "24:00:00Z"),
         (None, "%H:%M", None),
         (930, "%H:%M", 930),
     ],
