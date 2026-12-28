@@ -15,6 +15,7 @@ from cli_helpers.tabular_output.preprocessors import (
     convert_to_string,
     convert_to_undecoded_string,
     escape_newlines,
+    escape_pipes,
     format_numbers,
     format_timestamps,
     override_missing_value,
@@ -97,6 +98,16 @@ def test_override_tab_value():
     headers = ["id", "name"]
     expected = ([[1, "    John"], [2, "Jill"]], ["id", "name"])
     results = override_tab_value(data, headers)
+
+    assert expected == (list(results[0]), results[1])
+
+
+def test_escape_pipes():
+    """Test the escape_pipes() function."""
+    data = [["a|b", 1], ["||", None]]
+    headers = ["h|1", "n"]
+    expected = ([[r"a\|b", 1], [r"\|\|", None]], [r"h\|1", "n"])
+    results = escape_pipes(data, headers)
 
     assert expected == (list(results[0]), results[1])
 

@@ -6,6 +6,7 @@
 - Write every value of repeated column names in the `jsonl` formats: a second `id` becomes `id_1`.
 - Add Documentation, Source, Issues, and Changelog project URLs (internal).
 - Escape backslashes in the `tsv` formats, so that `C:\new` can't be read as a newline.
+- Escape newlines and pipes in the `github` and `pipe` formats, so that they can't break the Markdown table.
 
 ## Version 3.1.0
 	

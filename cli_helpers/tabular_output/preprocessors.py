@@ -156,6 +156,27 @@ def escape_newlines(data, headers, **_):
     )
 
 
+def escape_pipes(data, headers, **_):
+    """Escape pipe characters (| -> \\|) in *data* and *headers*
+
+    :param iterable data: An :term:`iterable` (e.g. list) of rows.
+    :param iterable headers: The column headers.
+    :return: The processed data and headers.
+    :rtype: tuple
+
+    """
+
+    def escape(value):
+        if isinstance(value, text_type):
+            return value.replace("|", r"\|")
+        return value
+
+    return (
+        ([escape(v) for v in row] for row in data),
+        [escape(h) for h in headers],
+    )
+
+
 def bytes_to_string(data, headers, **_):
     """Convert all *data* and *headers* bytes to strings.
 
