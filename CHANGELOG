@@ -4,9 +4,11 @@
 
 - Preserve unnamed columns when applying timestamp formats.
 - Write every value of repeated column names in the `jsonl` formats: a second `id` becomes `id_1`.
+- Speed up JSONL output for wide results with many repeated column names.
 - Add Documentation, Source, Issues, and Changelog project URLs (internal).
 - Escape backslashes in the `tsv` formats, so that `C:\new` can't be read as a newline.
 - Escape newlines and pipes in the `github` and `pipe` formats, so that they can't break the Markdown table.
+- Escape NUL bytes as `\0` in TSV headers and values, like the MySQL batch client.
 
 ## Version 3.1.0
 	
