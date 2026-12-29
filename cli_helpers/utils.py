@@ -128,12 +128,26 @@ def _get_formatter(style) -> Union[Terminal256Formatter, TerminalTrueColorFormat
         return Terminal256Formatter(style=style)
 
 
+def _format_field(token, field, style):
+    s = StringIO()
+    _get_formatter(style).format(((token, field),), s)
+    return s.getvalue()
+
+
+@lru_cache()
+def _get_escape_codes(token, style) -> Tuple[str, str]:
+    """Get the escape codes that *style* puts around a *token*."""
+    before, _, after = _format_field(token, "x", style).partition("x")
+    return before, after
+
+
 def style_field(token, field, style):
     """Get the styled text for a *field* using *token* type."""
-    formatter = _get_formatter(style)
-    s = StringIO()
-    formatter.format(((token, field),), s)
-    return s.getvalue()
+    # Pygments writes nothing for empty lines, and resets the style on newlines.
+    if not field or "\n" in field:
+        return _format_field(token, field, style)
+    before, after = _get_escape_codes(token, style)
+    return before + field + after
 
 
 def filter_style_table(style: "StyleMeta", *relevant_styles: str) -> Dict:

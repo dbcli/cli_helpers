@@ -52,6 +52,17 @@ def _unique_keys(headers):
     return keys
 
 
+def _encode_object(keys, values, encoder):
+    return (
+        "{"
+        + ",".join(
+            encoder.encode(k) + ":" + _encode_value(v, encoder)
+            for k, v in zip(keys, values, strict=True)
+        )
+        + "}"
+    )
+
+
 def _encode_value(value, encoder):
     """Encode a value as JSON without losing Decimal precision or writing
     NaN/Infinity, which are not valid JSON."""
@@ -61,14 +72,8 @@ def _encode_value(value, encoder):
     if isinstance(value, float) and not isfinite(value):
         return "null"
     if isinstance(value, dict):
-        return (
-            "{"
-            + ",".join(
-                encoder.encode(_encode_key(k)) + ":" + _encode_value(v, encoder)
-                for k, v in value.items()
-            )
-            + "}"
-        )
+        # Different keys (e.g. 1 and "1") can have the same JSON name.
+        return _encode_object(_unique_keys(value), value.values(), encoder)
     if isinstance(value, (list, tuple)):
         return "[" + ",".join(_encode_value(v, encoder) for v in value) + "]"
     return encoder.encode(value)
@@ -86,4 +91,4 @@ def adapter(data, headers, table_format="jsonl", **_kwargs):
     encoder = CustomEncoder(separators=(",", ":"), ensure_ascii=ensure_ascii)
     keys = _unique_keys(headers)
     for row in chain(data):
-        yield _encode_value(dict(zip(keys, row, strict=True)), encoder)
+        yield _encode_object(keys, row, encoder)
