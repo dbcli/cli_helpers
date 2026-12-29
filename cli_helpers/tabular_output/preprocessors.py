@@ -142,7 +142,7 @@ def override_tab_value(data, headers, new_value="    ", **_):
 
 
 def escape_newlines(data, headers, **_):
-    """Escape newline characters (\n -> \\n, \r -> \\r) in *data* and *headers*
+    r"""Escape newline characters (``\n`` -> ``\\n``, ``\r`` -> ``\\r``) in *data* and *headers*
 
     :param iterable data: An :term:`iterable` (e.g. list) of rows.
     :param iterable headers: The column headers.
@@ -343,11 +343,16 @@ def style_output(
 
     :param iterable data: An :term:`iterable` (e.g. list) of rows.
     :param iterable headers: The column headers.
-    :param str/pygments.style.Style style: A Pygments style. You can `create
-        your own styles <https://pygments.org/docs/styles#creating-own-styles>`_.
-    :param str header_token: The token type to be used for the headers.
-    :param str odd_row_token: The token type to be used for odd rows.
-    :param str even_row_token: The token type to be used for even rows.
+    :param pygments.style.Style style: A Pygments ``Style`` subclass (style
+        name strings are ignored). You can `create your own styles
+        <https://pygments.org/docs/styles#creating-own-styles>`_.
+    :param pygments.token.Token header_token: The Pygments token type to be
+        used for the headers (e.g. ``Token.Output.Header``; string token
+        names are ignored).
+    :param pygments.token.Token odd_row_token: The Pygments token type to be
+        used for odd rows (e.g. ``Token.Output.OddRow``).
+    :param pygments.token.Token even_row_token: The Pygments token type to be
+        used for even rows (e.g. ``Token.Output.EvenRow``).
     :return: The styled data and headers.
     :rtype: tuple
 
@@ -422,17 +427,25 @@ def format_numbers(
 def format_timestamps(data, headers, column_date_formats=None, **_):
     """Format timestamps according to user preference.
 
-    This allows for per-column formatting for date, time, or datetime like data.
+    This allows for per-column formatting of :class:`~datetime.date`,
+    :class:`~datetime.time`, :class:`~datetime.datetime`, or ISO-formatted
+    timestamp strings using standard Python ``strftime`` format strings.
 
-    Add a `column_date_formats` section to your config file with separate lines for each column
-    that you'd like to specify a format using `name=format`. Use standard Python strftime
-    formatting strings
+    Example usage::
 
-    Example: `signup_date = "%Y-%m-%d"`
+        from datetime import date
+        from cli_helpers.tabular_output.preprocessors import format_timestamps
+
+        headers = ('name', 'signup_date')
+        data = [('Alice', date(2026, 1, 15)), ('Bob', '2026-02-20T08:30:00')]
+        formatted, headers = format_timestamps(
+            data, headers, column_date_formats={'signup_date': '%Y-%m-%d'}
+        )
 
     :param iterable data: An :term:`iterable` (e.g. list) of rows.
     :param iterable headers: The column headers.
-    :param str column_date_format: The format strings to use for specific columns.
+    :param dict column_date_formats: A mapping of column names to ``strftime``
+        format strings (e.g. ``{'signup_date': '%Y-%m-%d'}``).
     :return: The processed data and headers.
     :rtype: tuple
 
