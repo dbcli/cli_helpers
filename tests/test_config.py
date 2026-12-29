@@ -163,6 +163,52 @@ def test_config_reading_configspec_with_error():
         config.read_default_config()
 
 
+@pytest.mark.parametrize(
+    "configspec, location",
+    [
+        (["count = integer(default=x)"], 'key "count"'),
+        (
+            ["count = integer(default=x)", "[section]", "a = string(default=b)"],
+            'key "count"',
+        ),
+        (["[section]", "count = integer(default=x)"], 'section [section], key "count"'),
+        (
+            [
+                "[section]",
+                "a = string(default=b)",
+                "[[sub]]",
+                "count = integer(default=x)",
+            ],
+            'section [section][sub], key "count"',
+        ),
+    ],
+)
+def test_config_reading_configspec_reports_error_location(
+    tmp_path, configspec, location
+):
+    """Test that an invalid default is reported wherever it is in the configspec."""
+    default = tmp_path / "configspecrc"
+    default.write_text("\n".join(configspec), encoding="utf8")
+    config = Config(
+        APP_NAME, APP_AUTHOR, "test_config", validate=True, default=str(default)
+    )
+
+    with pytest.raises(DefaultConfigValidationError) as excinfo:
+        config.read_default_config()
+    assert str(excinfo.value) == location + ': the value "x" is of the wrong type.'
+
+
+def test_config_reading_configspec_without_default(tmp_path):
+    """Test that a top-level key without a default value is not an error."""
+    default = tmp_path / "configspecrc"
+    default.write_text("test_boolean = boolean()", encoding="utf8")
+    config = Config(
+        APP_NAME, APP_AUTHOR, "test_config", validate=True, default=str(default)
+    )
+    config.read_default_config()
+    assert config.data == {}
+
+
 @with_temp_dir
 def test_write_and_read_default_config(temp_dir=None):
     config_file = "test_config"
