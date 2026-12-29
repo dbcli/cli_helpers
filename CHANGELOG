@@ -19,6 +19,7 @@
 - Keep the text prefix when a field is too narrow for both text and an ellipsis.
 - Pin GitHub Actions in workflows to hashes (internal).
 - Keep the escape codes of a styled missing value whole when truncating fields.
+- Ignore every terminal escape sequence, such as hyperlinks, when truncating fields and aligning vertical headers.
 - Fix inaccurate API docstrings and expand the quickstart with output formats, preprocessors, and configuration examples.
 
 ## Version 3.1.0
