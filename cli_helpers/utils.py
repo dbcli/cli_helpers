@@ -26,7 +26,7 @@ def materialize_rows(data):
 
 
 def bytes_to_string(b):
-    """Convert bytes or a memoryview to a string.
+    """Convert bytes, a bytearray or a memoryview to a string.
 
     Hexlify bytes that can't be decoded.
 
@@ -48,7 +48,7 @@ def bytes_to_string(b):
 
 
 def to_hex_if_bin(b):
-    """Convert bytes or a memoryview to hex and pass other values through."""
+    """Convert binary values to hex and pass other values through."""
     if isinstance(b, coercible_to_binary_types):
         return "0x" + binascii.hexlify(bytes(b)).decode("ascii")
     return b
