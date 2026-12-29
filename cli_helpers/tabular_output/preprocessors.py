@@ -446,17 +446,18 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
                 clock = value.removeprefix("T")
                 # Require extended ISO time to avoid changing numeric strings.
                 if clock[2:3] == ":":
-                    # Preserve end-of-day 24:00 rather than render it as 00:00.
+                    # Preserve 24:00 and its seconds, fraction, and timezone forms.
                     if clock.startswith("24:"):
                         return value
                     value = time.fromisoformat(value)
                 else:
                     value = datetime.fromisoformat(value)
-            # datetime is a subclass of date.
+            # datetime is a subclass of date, so this also preserves its time and timezone.
             if isinstance(value, (date, time)):
                 return value.strftime(column_date_formats[name])
         except (ValueError, TypeError):
-            pass
+            # not a date
+            return value
         return value
 
     data = (
