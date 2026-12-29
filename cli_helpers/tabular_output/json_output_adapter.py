@@ -6,6 +6,8 @@ from decimal import Decimal
 from itertools import chain
 from math import isfinite
 
+from cli_helpers import utils
+
 from .preprocessors import bytes_to_string
 
 supported_formats = ("jsonl", "jsonl_escaped")
@@ -17,7 +19,7 @@ class CustomEncoder(json.JSONEncoder):
         # Database drivers return values such as datetimes and UUIDs that
         # JSON can't represent: write them as strings, like the other
         # output formats do.
-        return str(o)
+        return str(utils.bytes_to_string(o))
 
 
 def _encode_key(key):
