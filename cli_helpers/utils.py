@@ -83,6 +83,8 @@ def truncate_string(value, max_width=None, skip_multiline_string=True):
         isinstance(value, text_type)
         and max_width is not None
         and len(value) > max_width
+        # Escape sequences take no space, and cutting one breaks the output.
+        and len(strip_ansi(value)) > max_width
     ):
         if max_width <= 3:
             return value[: max(0, max_width)]
