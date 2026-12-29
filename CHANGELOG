@@ -12,6 +12,7 @@
 - Instruct agents to append changelog entries in order.
 - Escape newlines and pipes in the `github` and `pipe` formats, so that they can't break the Markdown table.
 - Preserve binary values inside arrays and objects in both JSONL formats.
+- Apply column date formats to extended ISO time-only strings returned by database drivers.
 
 ## Version 3.1.0
 
