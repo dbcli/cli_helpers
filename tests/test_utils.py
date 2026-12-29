@@ -79,6 +79,20 @@ def test_truncate_string_ignores_escape_sequences():
     assert utils.truncate_string(styled, 6) == styled
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        "\x1b[1;31mlink\x1b[0m",
+        "\x1b[38:2::255:0:0mlink\x1b[m",
+        "\x1b]8;;https://example.com\x1b\\link\x1b]8;;\x1b\\",
+        "\x1b]8;;https://example.com\x07link\x1b]8;;\x07",
+    ],
+)
+def test_strip_ansi(value):
+    assert utils.strip_ansi(value) == "link"
+    assert utils.truncate_string(value, 4) == value
+
+
 def test_intlen_with_decimal():
     """Test that intlen() counts correctly with a decimal place."""
     assert utils.intlen("11.1") == 2
