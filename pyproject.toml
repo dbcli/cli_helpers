@@ -34,6 +34,10 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/dbcli/cli_helpers"
+Documentation = "https://cli-helpers.readthedocs.io/en/latest/"
+Source = "https://github.com/dbcli/cli_helpers"
+Issues = "https://github.com/dbcli/cli_helpers/issues"
+Changelog = "https://github.com/dbcli/cli_helpers/blob/main/CHANGELOG"
 
 [project.optional-dependencies]
 styles = ["Pygments >=1.6"]
@@ -43,14 +47,14 @@ dev = [
     "build",
     "check-manifest",
     "codecov~=2.1.13",
-    "coverage~=7.16.2",
+    "coverage>=7.16.2,<7.19.0",
     "Pygments>=1.6",
-    "pytest~=9.1.1",
+    "pytest>=9.1.1,<9.3.0",
     "pytest-cov~=7.1.0",
     "readme_renderer[md]",
     "ruff==0.17.8",
     "Sphinx>=8.2.0",
-    "tox~=4.64.9",
+    "tox>=4.64.9,<4.72.0",
     "twine>=6.1.0",
 ]
 

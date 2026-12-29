@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """These preprocessor functions are used to process data prior to output."""
 
+import re
 import string
 from collections.abc import Sequence
 from datetime import date, datetime, time
@@ -148,6 +149,30 @@ def escape_newlines(data, headers, **_):
     def escape(value):
         if isinstance(value, text_type):
             return value.replace("\r", r"\r").replace("\n", r"\n")
+        return value
+
+    return (
+        ([escape(v) for v in row] for row in data),
+        [escape(h) for h in headers],
+    )
+
+
+def escape_pipes(data, headers, **_):
+    """Escape pipe characters (| -> \\|) in *data* and *headers*
+
+    Backslashes right before a pipe are doubled, so that Markdown shows a value
+    that already contains ``\\|`` unchanged.
+
+    :param iterable data: An :term:`iterable` (e.g. list) of rows.
+    :param iterable headers: The column headers.
+    :return: The processed data and headers.
+    :rtype: tuple
+
+    """
+
+    def escape(value):
+        if isinstance(value, text_type):
+            return re.sub(r"(\\*)\|", r"\1\1\\|", value)
         return value
 
     return (
@@ -417,13 +442,23 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
         if name not in column_date_formats:
             return value
         try:
+            if isinstance(value, str):
+                clock = value.removeprefix("T")
+                # Require extended ISO time to avoid changing numeric strings.
+                if clock[2:3] == ":":
+                    # Preserve 24:00 and its seconds, fraction, and timezone forms.
+                    if clock.startswith("24:"):
+                        return value
+                    value = time.fromisoformat(value)
+                else:
+                    value = datetime.fromisoformat(value)
             # datetime is a subclass of date, so this also preserves its time and timezone.
-            if not isinstance(value, (date, time)):
-                value = datetime.fromisoformat(value)
-            return value.strftime(column_date_formats[name])
+            if isinstance(value, (date, time)):
+                return value.strftime(column_date_formats[name])
         except (ValueError, TypeError):
             # not a date
             return value
+        return value
 
     data = (
         [

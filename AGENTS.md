@@ -98,6 +98,9 @@ make -C docs clean html
 Update `CHANGELOG` for user-visible changes and add new contributor names to
 `AUTHORS` when following the repository's contribution workflow.
 
+New changelog entries should always be appended to the end of the list, not
+prepended to the beginning.
+
 ## Git Workflows
 
 ### Git Commit Messages

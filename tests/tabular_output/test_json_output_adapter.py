@@ -10,7 +10,7 @@ from decimal import Decimal
 
 import pytest
 
-from cli_helpers.tabular_output import json_output_adapter
+from cli_helpers.tabular_output import format_output, json_output_adapter
 
 
 def test_jsonl_wrapper():
@@ -125,6 +125,29 @@ def test_non_finite_numbers_with_jsonl():
         json.loads(line, parse_constant=lambda c: pytest.fail(c))
 
 
+@pytest.mark.parametrize("table_format", ["jsonl", "jsonl_escaped"])
+def test_nested_binary_values_with_jsonl(table_format):
+    values = [memoryview(b"\x00\xff"), b"text", bytearray(b"\x80")]
+    data = [[values, {"value": memoryview(b"abc")}]]
+    output = format_output(data, ["arr", "obj"], table_format)
+    assert json.loads(next(iter(output))) == {
+        "arr": ["0x00ff", "text", "0x80"],
+        "obj": {"value": "abc"},
+    }
+
+
+@pytest.mark.parametrize("table_format", ["jsonl", "jsonl_escaped"])
+def test_nested_keys_with_the_same_json_name(table_format):
+    rows = [[[{"1": "text", 1: "number", "1_1": "reserved"}, {None: 0, "null": 1}]]]
+    output = format_output(rows, ["items"], table_format)
+    assert json.loads(next(iter(output))) == {
+        "items": [
+            {"1": "text", "1_2": "number", "1_1": "reserved"},
+            {"null": 0, "null_1": 1},
+        ]
+    }
+
+
 def test_nested_numbers_with_jsonl():
     """Test that Decimal and NaN values nested in lists and dicts are handled
     like top-level values."""
@@ -132,3 +155,30 @@ def test_nested_numbers_with_jsonl():
     headers = ["arr", "obj"]
     output = json_output_adapter.adapter(iter(data), headers, table_format="jsonl")
     assert "\n".join(output) == """{"arr":[1.5,null],"obj":{"a":2,"b":[1,null]}}"""
+
+
+@pytest.mark.parametrize("table_format", ["jsonl", "jsonl_escaped"])
+@pytest.mark.parametrize(
+    "headers, keys",
+    [
+        (["id", "name", "id"], ["id", "name", "id_1"]),
+        (["id", "id", "id"], ["id", "id_1", "id_2"]),
+        (["id", "id", "id_1"], ["id", "id_2", "id_1"]),
+        ([b"id", "id", "ID"], ["id", "id_1", "ID"]),
+        ([1, "1", None], ["1", "1_1", "null"]),
+    ],
+)
+def test_repeated_column_names_with_jsonl(table_format, headers, keys):
+    """Test that the values of repeated column names are all written."""
+    data = [["a", "b", "c"], ["d", "e", "f"]]
+    output = format_output(iter(data), headers, format_name=table_format)
+    rows = [json.loads(row, object_pairs_hook=list) for row in output]
+    assert rows == [list(zip(keys, row)) for row in data]
+
+
+def test_repeated_column_names_skip_reserved_suffixes():
+    headers = ["id", "id", "id_1", "id", "id_3", "id_1", "id"]
+    keys = ["id", "id_2", "id_1", "id_4", "id_3", "id_1_1", "id_5"]
+    row = list(range(len(headers)))
+    output = format_output([row], headers, format_name="jsonl")
+    assert json.loads(next(output), object_pairs_hook=list) == list(zip(keys, row))

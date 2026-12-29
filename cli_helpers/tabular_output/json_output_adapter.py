@@ -6,6 +6,8 @@ from decimal import Decimal
 from itertools import chain
 from math import isfinite
 
+from cli_helpers import utils
+
 from .preprocessors import bytes_to_string
 
 supported_formats = ("jsonl", "jsonl_escaped")
@@ -17,7 +19,7 @@ class CustomEncoder(json.JSONEncoder):
         # Database drivers return values such as datetimes and UUIDs that
         # JSON can't represent: write them as strings, like the other
         # output formats do.
-        return str(o)
+        return str(utils.bytes_to_string(o))
 
 
 def _encode_key(key):
@@ -30,6 +32,37 @@ def _encode_key(key):
     )
 
 
+def _unique_keys(headers):
+    """Number repeated column names, since a JSON object would keep only the
+    last value: a second "id" becomes "id_1"."""
+    names = [_encode_key(header) for header in headers]
+    reserved = set(names)
+    next_suffix = {}
+    keys = []
+    for name in names:
+        key = name
+        suffix = next_suffix.get(name, 0)
+        if suffix:
+            # Leave original column names available even if they come later.
+            while f"{name}_{suffix}" in reserved:
+                suffix += 1
+            key = f"{name}_{suffix}"
+        next_suffix[name] = suffix + 1
+        keys.append(key)
+    return keys
+
+
+def _encode_object(keys, values, encoder):
+    return (
+        "{"
+        + ",".join(
+            encoder.encode(k) + ":" + _encode_value(v, encoder)
+            for k, v in zip(keys, values, strict=True)
+        )
+        + "}"
+    )
+
+
 def _encode_value(value, encoder):
     """Encode a value as JSON without losing Decimal precision or writing
     NaN/Infinity, which are not valid JSON."""
@@ -39,14 +72,8 @@ def _encode_value(value, encoder):
     if isinstance(value, float) and not isfinite(value):
         return "null"
     if isinstance(value, dict):
-        return (
-            "{"
-            + ",".join(
-                encoder.encode(_encode_key(k)) + ":" + _encode_value(v, encoder)
-                for k, v in value.items()
-            )
-            + "}"
-        )
+        # Different keys (e.g. 1 and "1") can have the same JSON name.
+        return _encode_object(_unique_keys(value), value.values(), encoder)
     if isinstance(value, (list, tuple)):
         return "[" + ",".join(_encode_value(v, encoder) for v in value) + "]"
     return encoder.encode(value)
@@ -62,5 +89,6 @@ def adapter(data, headers, table_format="jsonl", **_kwargs):
         raise ValueError("Invalid table_format specified.")
 
     encoder = CustomEncoder(separators=(",", ":"), ensure_ascii=ensure_ascii)
+    keys = _unique_keys(headers)
     for row in chain(data):
-        yield _encode_value(dict(zip(headers, row, strict=True)), encoder)
+        yield _encode_object(keys, row, encoder)

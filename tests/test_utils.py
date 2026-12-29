@@ -3,7 +3,14 @@
 
 from __future__ import unicode_literals
 
+import pytest
+
 from cli_helpers import utils
+from cli_helpers.compat import HAS_PYGMENTS, StringIO, Token
+
+if HAS_PYGMENTS:
+    from pygments.formatters import Terminal256Formatter, TerminalTrueColorFormatter
+    from pygments.style import Style
 
 
 def test_bytes_to_string_hexlify():
@@ -109,3 +116,61 @@ def test_version_as_tuple_04():
 def test_version_as_tuple_05():
     """Test version_as_tuple() deleting post1 elements."""
     assert utils.version_as_tuple('0.10.0.post1') == (0, 10, 0)
+
+
+@pytest.mark.skipif(not HAS_PYGMENTS, reason="requires the Pygments library")
+@pytest.mark.parametrize("colorterm", ("", "truecolor"))
+@pytest.mark.parametrize(
+    "token",
+    (
+        Token.Output.Header,
+        Token.Output.OddRow,
+        Token.Output.EvenRow,
+        Token.Output.EvenRow.Child,
+    ),
+)
+@pytest.mark.parametrize(
+    "field", ("", "x", "axbx", "日本語", "\n", "a\n\nb\n", "\x1b[1mbold\x1b[0m", " \t ")
+)
+def test_style_field_matches_pygments(monkeypatch, colorterm, token, field):
+    """Test that style_field() writes the same text as the Pygments formatter."""
+
+    class CliStyle(Style):
+        default_style = ""
+        styles = {
+            Token.Output.Header: "bold #00ff5f",
+            Token.Output.OddRow: "",
+            Token.Output.EvenRow: "bg:#222222 italic #0f0",
+        }
+
+    monkeypatch.setenv("COLORTERM", colorterm)
+    formatter = TerminalTrueColorFormatter if colorterm else Terminal256Formatter
+    expected = StringIO()
+    formatter(style=CliStyle).format(((token, field),), expected)
+
+    # The second call uses the cached escape codes.
+    assert utils.style_field(token, field, CliStyle) == expected.getvalue()
+    assert utils.style_field(token, field, CliStyle) == expected.getvalue()
+
+
+@pytest.mark.skipif(not HAS_PYGMENTS, reason="requires the Pygments library")
+def test_style_field_runs_pygments_once_per_token(monkeypatch):
+    """Test that style_field() doesn't run the Pygments formatter for every value."""
+
+    class CliStyle(Style):
+        default_style = ""
+        styles = {Token.Output.Null: "#808080"}
+
+    calls = []
+    original = Terminal256Formatter.format_unencoded
+
+    def format_unencoded(self, tokensource, outfile):
+        calls.append(tokensource)
+        return original(self, tokensource, outfile)
+
+    monkeypatch.setattr(Terminal256Formatter, "format_unencoded", format_unencoded)
+    styled = {
+        utils.style_field(Token.Output.Null, "<null>", CliStyle) for _ in range(100)
+    }
+    assert len(styled) == 1
+    assert len(calls) == 1

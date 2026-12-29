@@ -15,7 +15,7 @@ from cli_helpers.compat import (
     StringIO,
     Terminal256Formatter,
     TerminalTrueColorFormatter,
-    binary_type,
+    coercible_to_binary_types,
     text_type,
 )
 
@@ -26,12 +26,14 @@ def materialize_rows(data):
 
 
 def bytes_to_string(b):
-    """Convert bytes *b* to a string.
+    """Convert bytes, a bytearray or a memoryview to a string.
 
     Hexlify bytes that can't be decoded.
 
     """
-    if isinstance(b, binary_type):
+    if isinstance(b, coercible_to_binary_types):
+        if isinstance(b, memoryview):
+            b = b.tobytes()
         needs_hex = False
         try:
             result = b.decode("utf8")
@@ -46,19 +48,15 @@ def bytes_to_string(b):
 
 
 def to_hex_if_bin(b):
-    """Convert bytes *b* to a string.
-
-    Pass b through if not bytes.
-
-    """
-    if isinstance(b, binary_type):
-        return "0x" + binascii.hexlify(b).decode("ascii")
+    """Convert binary values to hex and pass other values through."""
+    if isinstance(b, coercible_to_binary_types):
+        return "0x" + binascii.hexlify(bytes(b)).decode("ascii")
     return b
 
 
 def to_string(value):
     """Convert *value* to a string."""
-    if isinstance(value, binary_type):
+    if isinstance(value, coercible_to_binary_types):
         return bytes_to_string(value)
     else:
         return text_type(value)
@@ -71,7 +69,7 @@ def to_undecoded_string(value):
     # * Nones are preserved in formats such as CSV
     if value is None:
         return None
-    elif isinstance(value, binary_type):
+    elif isinstance(value, coercible_to_binary_types):
         return to_hex_if_bin(value)
     else:
         return text_type(value)
@@ -132,12 +130,26 @@ def _get_formatter(style) -> Union[Terminal256Formatter, TerminalTrueColorFormat
         return Terminal256Formatter(style=style)
 
 
+def _format_field(token, field, style):
+    s = StringIO()
+    _get_formatter(style).format(((token, field),), s)
+    return s.getvalue()
+
+
+@lru_cache()
+def _get_escape_codes(token, style) -> Tuple[str, str]:
+    """Get the escape codes that *style* puts around a *token*."""
+    before, _, after = _format_field(token, "x", style).partition("x")
+    return before, after
+
+
 def style_field(token, field, style):
     """Get the styled text for a *field* using *token* type."""
-    formatter = _get_formatter(style)
-    s = StringIO()
-    formatter.format(((token, field),), s)
-    return s.getvalue()
+    # Pygments writes nothing for empty lines, and resets the style on newlines.
+    if not field or "\n" in field:
+        return _format_field(token, field, style)
+    before, after = _get_escape_codes(token, style)
+    return before + field + after
 
 
 def filter_style_table(style: "StyleMeta", *relevant_styles: str) -> Dict:

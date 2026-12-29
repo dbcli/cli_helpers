@@ -10,6 +10,7 @@ import pytest
 
 from cli_helpers.compat import binary_type, text_type
 from cli_helpers.tabular_output import TabularOutputFormatter, format_output
+from cli_helpers.tabular_output.preprocessors import convert_to_undecoded_string
 from cli_helpers.utils import strip_ansi
 
 
@@ -300,6 +301,8 @@ def test_get_type():
         (1, int),
         (2.0, float),
         (b"binary", binary_type),
+        (bytearray(b"binary"), binary_type),
+        (memoryview(b"binary"), binary_type),
         ("text", text_type),
         (None, type(None)),
         ((), text_type),
@@ -319,6 +322,29 @@ def test_get_type():
 def test_infer_column_types_from_iterator_rows(format_name, expected):
     rows = (map(str, row) for row in [(1, 2), (3, 4)])
     assert list(format_output(rows, ["a", "b"], format_name)) == expected
+
+
+@pytest.mark.parametrize("format_name", ["csv", "jsonl", "vertical"])
+@pytest.mark.parametrize("binary", [memoryview, bytearray])
+def test_binary_output(format_name, binary):
+    """Psycopg 2 returns memoryviews and DuckDB fetchnumpy returns bytearrays."""
+    headers = ["id", "payload"]
+    rows = [(1, "雪".encode()), (2, b"\x00\xff"), (3, None)]
+    values = [(i, binary(b) if b is not None else None) for i, b in rows]
+    assert list(format_output(values, headers, format_name)) == list(
+        format_output(rows, headers, format_name)
+    )
+
+
+@pytest.mark.parametrize("value", [memoryview(b"a-b")[::2], bytearray(b"ab")])
+def test_undecoded_binary_output(value):
+    output = format_output(
+        [(value,)],
+        ["payload"],
+        "csv",
+        preprocessors=(convert_to_undecoded_string,),
+    )
+    assert list(output) == ["payload", "0x6162"]
 
 
 def test_provide_column_types():
