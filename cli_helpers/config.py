@@ -110,13 +110,11 @@ class Config(UserDict, object):
                 errors = flatten_errors(self.default_config, valid)
                 for sections, key, error in errors:
                     if isinstance(error, ValidateError):
-                        location = 'key "{}"'.format(key)
+                        location = f'key "{key}"'
                         if sections:
-                            section = "".join("[{}]".format(s) for s in sections)
-                            location = "section {}, {}".format(section, location)
-                        raise DefaultConfigValidationError(
-                            "{}: {}".format(location, error)
-                        )
+                            section = "".join(f"[{s}]" for s in sections)
+                            location = f"section {section}, {location}"
+                        raise DefaultConfigValidationError(f"{location}: {error}")
         elif self.default_file:
             self.default_config, _ = self.read_config_file(self.default_file)
 
