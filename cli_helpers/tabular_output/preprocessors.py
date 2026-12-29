@@ -442,13 +442,23 @@ def format_timestamps(data, headers, column_date_formats=None, **_):
         if name not in column_date_formats:
             return value
         try:
+            if isinstance(value, str):
+                clock = value.removeprefix("T")
+                # Require extended ISO time to avoid changing numeric strings.
+                if clock[2:3] == ":":
+                    # Preserve 24:00 and its seconds, fraction, and timezone forms.
+                    if clock.startswith("24:"):
+                        return value
+                    value = time.fromisoformat(value)
+                else:
+                    value = datetime.fromisoformat(value)
             # datetime is a subclass of date, so this also preserves its time and timezone.
-            if not isinstance(value, (date, time)):
-                value = datetime.fromisoformat(value)
-            return value.strftime(column_date_formats[name])
+            if isinstance(value, (date, time)):
+                return value.strftime(column_date_formats[name])
         except (ValueError, TypeError):
             # not a date
             return value
+        return value
 
     data = (
         [
