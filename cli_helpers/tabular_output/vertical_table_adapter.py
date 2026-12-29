@@ -3,7 +3,7 @@
 
 from __future__ import unicode_literals
 
-from itertools import chain
+from itertools import chain, repeat
 
 from wcwidth import wcswidth
 
@@ -72,9 +72,10 @@ def vertical_table(
         header + " " * (header_len - width)
         for header, width in zip(headers, header_widths)
     ]
+    blank_header = " " * header_len
     for i, row in enumerate(data):
         yield _get_separator(i, sep_title, sep_character, sep_length) + _format_row(
-            padded_headers, row
+            chain(padded_headers, repeat(blank_header)), row
         )
 
 

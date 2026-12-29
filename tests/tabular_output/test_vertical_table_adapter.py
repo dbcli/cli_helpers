@@ -94,3 +94,23 @@ def test_vertical_table_consumes_one_row_at_a_time(headers):
     assert consumed == ["Alice"]
     assert next(output).endswith(" | Bob")
     assert consumed == ["Alice", "Bob"]
+
+
+def test_vertical_table_with_partial_headers():
+    formatter = TabularOutputFormatter("vertical")
+    output = formatter.format_output([["Alice", 0, None]], ["名前"])
+    assert next(output).splitlines()[1:] == [
+        "名前 | Alice",
+        "     | 0",
+        "     | <null>",
+    ]
+
+
+def test_vertical_table_without_headers_keeps_wider_rows():
+    rows = map(iter, [("a",), ("b", "c"), ("d",)])
+    output = vertical_table_adapter.vertical_table(rows, [])
+    assert [row.splitlines()[1:] for row in output] == [
+        ["  | a"],
+        ["  | b", "  | c"],
+        ["  | d"],
+    ]
