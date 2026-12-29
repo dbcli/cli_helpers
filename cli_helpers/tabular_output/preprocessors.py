@@ -83,6 +83,7 @@ def override_missing_value(
     style=None,
     missing_value_token=Token.Output.Null,
     missing_value="",
+    max_field_width=None,
     **_,
 ):
     """Override missing values in the *data* with *missing_value*.
@@ -94,10 +95,14 @@ def override_missing_value(
     :param style: Style for missing_value.
     :param missing_value_token: The Pygments token used for missing data.
     :param missing_value: The default value to use for missing data.
+    :param int max_field_width: Width to truncate a styled missing value, since
+        it can't be truncated after adding the style.
     :return: The processed data and headers.
     :rtype: tuple
 
     """
+    if style and HAS_PYGMENTS:
+        missing_value = utils.truncate_string(missing_value, max_field_width)
 
     def fields():
         for row in data:
