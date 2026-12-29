@@ -265,7 +265,8 @@ def quote_whitespaces(data, headers, quotestyle="'", **_):
     When outputing data with leading or trailing whitespace, it can be useful
     to put quotation marks around the value so the whitespace is more
     apparent. If one value in a column needs quoted, then all values in that
-    column are quoted to keep things consistent.
+    column are quoted to keep things consistent. Missing values and the columns
+    that don't need quotes are left as they are.
 
     .. NOTE::
        :data:`string.whitespace` is used to determine which characters are
@@ -294,12 +295,11 @@ def quote_whitespaces(data, headers, quotestyle="'", **_):
         for row in data:
             result = []
             for i, v in enumerate(row):
-                quotation = quotestyle if i in quoted_columns else ""
-                result.append(
-                    "{quotestyle}{value}{quotestyle}".format(
-                        quotestyle=quotation, value=v
+                if i in quoted_columns and v is not None:
+                    v = "{quotestyle}{value}{quotestyle}".format(
+                        quotestyle=quotestyle, value=v
                     )
-                )
+                result.append(v)
             yield result
 
     return results(data), headers
