@@ -135,6 +135,18 @@ def test_nested_binary_values_with_jsonl(table_format):
     }
 
 
+@pytest.mark.parametrize("table_format", ["jsonl", "jsonl_escaped"])
+def test_nested_keys_with_the_same_json_name(table_format):
+    rows = [[[{"1": "text", 1: "number", "1_1": "reserved"}, {None: 0, "null": 1}]]]
+    output = format_output(rows, ["items"], table_format)
+    assert json.loads(next(iter(output))) == {
+        "items": [
+            {"1": "text", "1_2": "number", "1_1": "reserved"},
+            {"null": 0, "null_1": 1},
+        ]
+    }
+
+
 def test_nested_numbers_with_jsonl():
     """Test that Decimal and NaN values nested in lists and dicts are handled
     like top-level values."""
