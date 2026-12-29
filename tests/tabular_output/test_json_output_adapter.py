@@ -127,10 +127,11 @@ def test_non_finite_numbers_with_jsonl():
 
 @pytest.mark.parametrize("table_format", ["jsonl", "jsonl_escaped"])
 def test_nested_binary_values_with_jsonl(table_format):
-    data = [[[memoryview(b"\x00\xff"), b"text"], {"value": memoryview(b"abc")}]]
+    values = [memoryview(b"\x00\xff"), b"text", bytearray(b"\x80")]
+    data = [[values, {"value": memoryview(b"abc")}]]
     output = format_output(data, ["arr", "obj"], table_format)
     assert json.loads(next(iter(output))) == {
-        "arr": ["0x00ff", "text"],
+        "arr": ["0x00ff", "text", "0x80"],
         "obj": {"value": "abc"},
     }
 

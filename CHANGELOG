@@ -15,6 +15,7 @@
 - Apply column date formats to extended ISO time-only strings returned by database drivers.
 - Speed up styled output with many missing values or with styled rows.
 - Preserve nested JSONL values when different keys have the same JSON name.
+- Format `bytearray` values like `bytes` in all output formats.
 
 ## Version 3.1.0
 
