@@ -17,6 +17,7 @@
 - Preserve nested JSONL values when different keys have the same JSON name.
 - Format `bytearray` values like `bytes` in all output formats.
 - Keep the text prefix when a field is too narrow for both text and an ellipsis.
+- Pin GitHub Actions in workflows to hashes (internal).
 - Raise `DefaultConfigValidationError` for invalid defaults outside a section or in a nested section too.
 
 ## Version 3.1.0
