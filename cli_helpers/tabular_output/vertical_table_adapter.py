@@ -53,8 +53,8 @@ def vertical_table(
                                  appear on each side of the *sep_title*. Use
                                  a tuple to specify the left and right values
                                  separately.
-    :return: The formatted data.
-    :rtype: str
+    :return: An iterator yielding each formatted row as a string.
+    :rtype: iterator of str
 
     """
     headers = list(headers) if headers is not None else []
