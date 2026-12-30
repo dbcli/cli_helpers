@@ -30,6 +30,7 @@ classifiers = [
 dependencies = [
     "configobj >=5.0.5",
     "tabulate[widechars] ~=0.10.0",
+    "wcwidth >=0.3.0",
 ]
 
 [project.urls]

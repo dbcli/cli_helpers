@@ -8,6 +8,8 @@ from collections.abc import Iterator
 from functools import lru_cache
 from typing import TYPE_CHECKING, Dict, Tuple, Union
 
+from wcwidth import strip_sequences
+
 if TYPE_CHECKING:
     from pygments.style import StyleMeta
 
@@ -83,6 +85,8 @@ def truncate_string(value, max_width=None, skip_multiline_string=True):
         isinstance(value, text_type)
         and max_width is not None
         and len(value) > max_width
+        # Escape sequences take no space, and cutting one breaks the output.
+        and len(strip_ansi(value)) > max_width
     ):
         if max_width <= 3:
             return value[: max(0, max_width)]
@@ -107,12 +111,9 @@ def unique_items(seq):
     return [x for x in seq if not (x in seen or seen.add(x))]
 
 
-_ansi_re = re.compile("\033\\[((?:\\d|;)*)([a-zA-Z])")
-
-
 def strip_ansi(value):
-    """Strip the ANSI escape sequences from a string."""
-    return _ansi_re.sub("", value)
+    """Strip the terminal escape sequences from a string."""
+    return strip_sequences(value)
 
 
 def replace(s, replace):

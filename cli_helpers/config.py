@@ -38,7 +38,10 @@ class Config(UserDict, object):
     :param bool validate: Whether or not to validate the config file.
     :param bool write_default: Whether or not to write the default config
                                file to the user config directory if it doesn't
-                               already exist.
+                               already exist. This option is validated and
+                               stored on the instance; :meth:`read` does not
+                               automatically write the default file—call
+                               :meth:`write_default_config` explicitly.
     :param tuple additional_dirs: Additional directories to check for a config
                                   file.
     """
@@ -126,6 +129,14 @@ class Config(UserDict, object):
         If *write_default* is set, the default config is first written to the
         user config file, unless that file already exists.
 
+        Config values are loaded and merged in increasing order of precedence:
+        ``default`` -> :meth:`additional_files` -> :meth:`system_config_files`
+        -> :meth:`user_config_file`.
+
+        :return: ``True`` if all config files validated successfully (or
+                 validation is disabled), or a :class:`dict` mapping filenames
+                 with validation errors to their error dictionaries.
+        :rtype: bool or dict
         :raises DefaultConfigValidationError: There was a validation error with
                                               the *default* file.
         """
@@ -163,7 +174,17 @@ class Config(UserDict, object):
     def write_default_config(self, overwrite=False):
         """Write the default config to the user's config file.
 
+        Requires :meth:`read_default_config` (or :meth:`read` with a *default*
+        file path) to have been called first so ``self.default_config`` is
+        populated, and requires the parent directory of
+        :meth:`user_config_file` to already exist.
+
         :param bool overwrite: Write over an existing config if it exists.
+        :raises FileNotFoundError: If the parent directory of
+                                   :meth:`user_config_file` does not exist.
+        :raises AttributeError: If :meth:`read_default_config` has not been
+                                called yet (``self.default_config`` is
+                                :data:`None`).
         """
         destination = self.user_config_file()
         if not overwrite and os.path.exists(destination):
@@ -187,6 +208,11 @@ class Config(UserDict, object):
         """Read a config file *f*.
 
         :param str f: The path to a file to read.
+        :return: A ``(config, valid)`` tuple where *config* is the parsed
+                 :class:`~configobj.ConfigObj` and *valid* is ``True`` on
+                 success (or when validation is disabled) or a :class:`dict`
+                 of validation errors.
+        :rtype: tuple
         """
         configspec = self.default_file if self.validate else None
         try:
@@ -214,6 +240,10 @@ class Config(UserDict, object):
         """Read a list of config files.
 
         :param iterable files: An iterable (e.g. list) of files to read.
+        :return: ``True`` if all files validated successfully (or validation is
+                 disabled), or a :class:`dict` mapping filenames with
+                 validation errors to their error dictionaries.
+        :rtype: bool or dict
         """
         errors = {}
         for _file in files:
@@ -233,13 +263,13 @@ def get_user_config_dir(app_name, app_author, roaming=True, force_xdg=True):
 
     macOS (non-XDG):
       ``~/Library/Application Support/My App``
-    Mac OS X (XDG):
+    macOS (XDG):
       ``~/.config/my-app``
     Unix:
       ``~/.config/my-app``
-    Windows 7 (roaming):
+    Windows (roaming):
       ``C:\\Users\\<user>\\AppData\\Roaming\\Acme\\My App``
-    Windows 7 (not roaming):
+    Windows (not roaming):
       ``C:\\Users\\<user>\\AppData\\Local\\Acme\\My App``
 
     :param app_name: the application name. This should be properly capitalized
@@ -275,11 +305,11 @@ def get_system_config_dirs(app_name, app_author, force_xdg=True):
 
     macOS (non-XDG):
       ``['/Library/Application Support/My App']``
-    Mac OS X (XDG):
+    macOS (XDG):
       ``['/etc/xdg/my-app']``
     Unix:
       ``['/etc/xdg/my-app']``
-    Windows 7:
+    Windows:
       ``['C:\ProgramData\Acme\My App']``
 
     :param app_name: the application name. This should be properly capitalized

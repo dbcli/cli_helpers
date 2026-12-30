@@ -8,10 +8,15 @@ from textwrap import dedent
 
 import pytest
 
-from cli_helpers.compat import binary_type, text_type
+from cli_helpers import utils
+from cli_helpers.compat import HAS_PYGMENTS, binary_type, text_type
 from cli_helpers.tabular_output import TabularOutputFormatter, format_output
 from cli_helpers.tabular_output.preprocessors import convert_to_undecoded_string
 from cli_helpers.utils import strip_ansi
+
+if HAS_PYGMENTS:
+    from pygments.style import Style
+    from pygments.token import Token
 
 
 def test_tabular_output_formatter():
@@ -291,6 +296,31 @@ def test_tabulate_ansi_escape_in_default_value():
     stripped_styled = [strip_ansi(s) for s in styled]
 
     assert list(unstyled) == stripped_styled
+
+
+@pytest.mark.skipif(not HAS_PYGMENTS, reason="requires the Pygments library")
+@pytest.mark.parametrize("max_field_width", [4, 6, 10, None])
+def test_truncated_missing_value_keeps_its_style(max_field_width):
+    """Test that truncating a styled missing value doesn't cut its escape codes."""
+
+    class NullStyle(Style):
+        styles = {Token.Output.Null: "#0f0"}
+
+    def output(style=None):
+        lines = format_output(
+            [["abc", None]],
+            ["h1", "h2"],
+            "ascii",
+            style=style,
+            missing_value="<null>",
+            max_field_width=max_field_width,
+        )
+        return "\n".join(lines)
+
+    styled = output(NullStyle)
+    text = "<..." if max_field_width == 4 else "<null>"
+    assert utils.style_field(Token.Output.Null, text, NullStyle) in styled
+    assert strip_ansi(styled) == output()
 
 
 def test_get_type():
