@@ -93,6 +93,20 @@ def test_strip_ansi(value):
     assert utils.truncate_string(value, 4) == value
 
 
+@pytest.mark.parametrize(
+    "start, end",
+    [
+        ("\x1b[31m", "\x1b[0m"),
+        ("\x1b]8;;https://example.com\x1b\\", "\x1b]8;;\x1b\\"),
+    ],
+)
+def test_truncate_string_closes_styles_and_links_before_the_ellipsis(start, end):
+    value = start + "abcdef" + end
+    assert utils.truncate_string(value, 5) == start + "ab" + end + "..."
+    assert utils.truncate_string(value, 2) == start + "ab" + end
+    assert utils.truncate_string(value, 0) == ""
+
+
 def test_intlen_with_decimal():
     """Test that intlen() counts correctly with a decimal place."""
     assert utils.intlen("11.1") == 2

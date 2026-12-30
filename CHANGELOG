@@ -23,6 +23,7 @@
 - Fix inaccurate API docstrings and expand the quickstart with output formats, preprocessors, and configuration examples.
 - Write the default config file on `Config.read()` when `write_default` is set, and create its directory if needed.
 - Raise `DefaultConfigValidationError` for invalid defaults outside a section or in a nested section too.
+- Close terminal styles and hyperlinks before the ellipsis when truncating long fields.
 
 ## Version 3.1.0
 

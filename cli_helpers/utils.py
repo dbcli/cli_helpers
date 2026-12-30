@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from functools import lru_cache
 from typing import TYPE_CHECKING, Dict, Tuple, Union
 
-from wcwidth import strip_sequences
+from wcwidth import clip, strip_sequences
 
 if TYPE_CHECKING:
     from pygments.style import StyleMeta
@@ -81,17 +81,18 @@ def truncate_string(value, max_width=None, skip_multiline_string=True):
     """Truncate string values."""
     if skip_multiline_string and isinstance(value, text_type) and "\n" in value:
         return value
-    elif (
-        isinstance(value, text_type)
-        and max_width is not None
-        and len(value) > max_width
-        # Escape sequences take no space, and cutting one breaks the output.
-        and len(strip_ansi(value)) > max_width
-    ):
-        if max_width <= 3:
-            return value[: max(0, max_width)]
-        return value[: max_width - 3] + "..."
-    return value
+    if not isinstance(value, text_type) or max_width is None or len(value) <= max_width:
+        return value
+
+    plain = strip_ansi(value)
+    if len(plain) <= max_width:
+        return value
+
+    suffix = "..." if max_width > 3 else ""
+    limit = max(0, max_width - len(suffix))
+    # A raw slice can split an escape sequence or leave a hyperlink open.
+    prefix = clip(value, 0, limit) if plain != value else value[:limit]
+    return prefix + suffix
 
 
 def intlen(n):
