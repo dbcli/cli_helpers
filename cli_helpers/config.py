@@ -7,7 +7,7 @@ import io
 import logging
 import os
 
-from configobj import ConfigObj, ConfigObjError
+from configobj import ConfigObj, ConfigObjError, flatten_errors
 from validate import ValidateError, Validator
 
 from .compat import MAC, WIN, UserDict, text_type
@@ -110,14 +110,14 @@ class Config(UserDict, object):
                 Validator(), copy=True, preserve_errors=True
             )
             if valid is not True:
-                for name, section in valid.items():
-                    if section is True:
-                        continue
-                    for key, value in section.items():
-                        if isinstance(value, ValidateError):
-                            raise DefaultConfigValidationError(
-                                'section [{}], key "{}": {}'.format(name, key, value)
-                            )
+                errors = flatten_errors(self.default_config, valid)
+                for sections, key, error in errors:
+                    if isinstance(error, ValidateError):
+                        location = f'key "{key}"'
+                        if sections:
+                            section = "".join(f"[{s}]" for s in sections)
+                            location = f"section {section}, {location}"
+                        raise DefaultConfigValidationError(f"{location}: {error}")
         elif self.default_file:
             self.default_config, _ = self.read_config_file(self.default_file)
 
