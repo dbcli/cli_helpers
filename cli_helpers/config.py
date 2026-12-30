@@ -126,6 +126,9 @@ class Config(UserDict, object):
     def read(self):
         """Read the default, additional, system, and user config files.
 
+        If *write_default* is set, the default config is first written to the
+        user config file, unless that file already exists.
+
         Config values are loaded and merged in increasing order of precedence:
         ``default`` -> :meth:`additional_files` -> :meth:`system_config_files`
         -> :meth:`user_config_file`.
@@ -139,6 +142,8 @@ class Config(UserDict, object):
         """
         if self.default_file:
             self.read_default_config()
+        if self.write_default:
+            self.write_default_config()
         return self.read_config_files(self.all_config_files())
 
     def user_config_file(self):
@@ -185,6 +190,7 @@ class Config(UserDict, object):
         if not overwrite and os.path.exists(destination):
             return
 
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
         with io.open(destination, mode="wb") as f:
             self.default_config.write(f)
 
