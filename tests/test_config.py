@@ -67,6 +67,17 @@ def test_sys_config_dirs():
     )
 
 
+@pytest.mark.skipif(WIN, reason="Windows does not use XDG directories")
+def test_config_dirs_with_empty_xdg_variables(monkeypatch):
+    """Test that empty XDG variables are treated like unset ones."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", "")
+    monkeypatch.setenv("XDG_CONFIG_DIRS", "")
+    assert get_user_config_dir("My App", APP_AUTHOR) == os.path.expanduser(
+        "~/.config/my-app"
+    )
+    assert get_system_config_dirs("My App", APP_AUTHOR) == ["/etc/xdg/my-app"]
+
+
 @pytest.mark.skipif(not WIN, reason="requires Windows")
 def test_windows_user_config_dir_no_roaming():
     """Test that Windows returns the user config directory without roaming."""

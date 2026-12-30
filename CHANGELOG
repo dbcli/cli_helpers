@@ -23,6 +23,7 @@
 - Fix inaccurate API docstrings and expand the quickstart with output formats, preprocessors, and configuration examples.
 - Write the default config file on `Config.read()` when `write_default` is set, and create its directory if needed.
 - Raise `DefaultConfigValidationError` for invalid defaults outside a section or in a nested section too.
+- Treat empty `XDG_CONFIG_HOME` and `XDG_CONFIG_DIRS` variables as unset, instead of using a path relative to the current directory.
 
 ## Version 3.1.0
 
