@@ -137,6 +137,56 @@ def test_config_reading_default_file():
     assert config.data == DEFAULT_CONFIG
 
 
+def _write_config(path, text):
+    with open(path, "w", encoding="utf8") as f:
+        f.write(text)
+    return path
+
+
+@pytest.mark.parametrize("default_as_file", [True, False])
+def test_config_files_are_merged(tmp_path, default_as_file):
+    """Test that a file only overrides the settings that it contains."""
+    default = {
+        "main": {"color": "red", "size": "1", "nested": {"a": "1", "b": "2"}},
+        "other": {"x": "1"},
+    }
+    if default_as_file:
+        default = _write_config(
+            str(tmp_path / "defaults"),
+            "[main]\ncolor = red\nsize = 1\n[[nested]]\na = 1\nb = 2\n[other]\nx = 1\n",
+        )
+    system = _write_config(
+        str(tmp_path / "system"), "[main]\nsize = 2\n[[nested]]\nb = 3\n"
+    )
+    user = _write_config(str(tmp_path / "user"), "[main]\ncolor = blue\n[new]\ny = 1\n")
+
+    config = Config(APP_NAME, APP_AUTHOR, "test_config", default=default)
+    config.all_config_files = MagicMock(return_value=[system, user])
+    assert config.read() is True
+    assert config.data == {
+        "main": {"color": "blue", "size": "2", "nested": {"a": "1", "b": "3"}},
+        "other": {"x": "1"},
+        "new": {"y": "1"},
+    }
+
+
+@with_temp_dir
+def test_write_default_config_after_user_config(temp_dir=None):
+    """Test that user settings don't end up in the default config."""
+    default_file = os.path.join(TEST_DATA_DIR, "configrc")
+    config = _mocked_user_config(
+        temp_dir, APP_NAME, APP_AUTHOR, "test_config", default=default_file
+    )
+    _write_config(config.user_config_file(), "[section]\ntest_option = foo\n")
+    config.read()
+    assert config["section"]["test_option"] == "foo"
+    assert config["section"]["test_string_file"] == "~/myfile"
+
+    config.write_default_config(overwrite=True)
+    config.read()
+    assert config.data == DEFAULT_CONFIG
+
+
 def test_config_reading_configspec():
     """Test that the Config default file will work with a configspec."""
     config = Config(

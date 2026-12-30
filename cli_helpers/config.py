@@ -3,6 +3,7 @@
 
 from __future__ import unicode_literals
 
+import copy
 import io
 import logging
 import os
@@ -121,7 +122,8 @@ class Config(UserDict, object):
         elif self.default_file:
             self.default_config, _ = self.read_config_file(self.default_file)
 
-        self.update(self.default_config)
+        # Later files are merged into these sections, so don't share them.
+        self.update(copy.deepcopy(self.default_config))
 
     def read(self):
         """Read the default, additional, system, and user config files.
@@ -242,7 +244,7 @@ class Config(UserDict, object):
         errors = {}
         for _file in files:
             config, valid = self.read_config_file(_file)
-            self.update(config)
+            self.data.merge(config)
             if valid is not True:
                 errors[_file] = valid
         return errors or True
