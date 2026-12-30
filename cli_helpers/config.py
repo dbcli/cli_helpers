@@ -7,7 +7,7 @@ import io
 import logging
 import os
 
-from configobj import ConfigObj, ConfigObjError
+from configobj import ConfigObj, ConfigObjError, flatten_errors
 from validate import ValidateError, Validator
 
 from .compat import MAC, WIN, UserDict, text_type
@@ -110,14 +110,14 @@ class Config(UserDict, object):
                 Validator(), copy=True, preserve_errors=True
             )
             if valid is not True:
-                for name, section in valid.items():
-                    if section is True:
-                        continue
-                    for key, value in section.items():
-                        if isinstance(value, ValidateError):
-                            raise DefaultConfigValidationError(
-                                'section [{}], key "{}": {}'.format(name, key, value)
-                            )
+                errors = flatten_errors(self.default_config, valid)
+                for sections, key, error in errors:
+                    if isinstance(error, ValidateError):
+                        location = f'key "{key}"'
+                        if sections:
+                            section = "".join(f"[{s}]" for s in sections)
+                            location = f"section {section}, {location}"
+                        raise DefaultConfigValidationError(f"{location}: {error}")
         elif self.default_file:
             self.default_config, _ = self.read_config_file(self.default_file)
 
@@ -125,6 +125,9 @@ class Config(UserDict, object):
 
     def read(self):
         """Read the default, additional, system, and user config files.
+
+        If *write_default* is set, the default config is first written to the
+        user config file, unless that file already exists.
 
         Config values are loaded and merged in increasing order of precedence:
         ``default`` -> :meth:`additional_files` -> :meth:`system_config_files`
@@ -139,6 +142,8 @@ class Config(UserDict, object):
         """
         if self.default_file:
             self.read_default_config()
+        if self.write_default:
+            self.write_default_config()
         return self.read_config_files(self.all_config_files())
 
     def user_config_file(self):
@@ -185,6 +190,7 @@ class Config(UserDict, object):
         if not overwrite and os.path.exists(destination):
             return
 
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
         with io.open(destination, mode="wb") as f:
             self.default_config.write(f)
 
