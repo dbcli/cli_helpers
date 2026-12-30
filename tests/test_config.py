@@ -289,6 +289,45 @@ def test_overwrite_default_config_from_configspec(temp_dir=None):
         assert "--APPEND--" not in f.read()
 
 
+def test_read_writes_default_config(tmp_path, monkeypatch):
+    """Test that write_default creates the user config file on first read."""
+    monkeypatch.setenv("APPDATA" if WIN else "XDG_CONFIG_HOME", str(tmp_path))
+    config = Config(
+        APP_NAME,
+        APP_AUTHOR,
+        "test_config",
+        default=os.path.join(TEST_DATA_DIR, "configrc"),
+        write_default=True,
+    )
+    user_config_file = config.user_config_file()
+    assert user_config_file.startswith(str(tmp_path))
+    assert not os.path.exists(os.path.dirname(user_config_file))
+
+    config.read()
+    assert config.data == DEFAULT_CONFIG
+    with open(user_config_file, encoding="utf8") as f:
+        assert "# Test file comment" in f.read()
+
+    # An existing user config file is read, not replaced.
+    config["section"]["test_option"] = "changed"
+    config.write()
+    config.read()
+    assert config["section"]["test_option"] == "changed"
+
+
+def test_read_does_not_write_default_config(tmp_path, monkeypatch):
+    """Test that the user config file is only created with write_default."""
+    monkeypatch.setenv("APPDATA" if WIN else "XDG_CONFIG_HOME", str(tmp_path))
+    config = Config(
+        APP_NAME,
+        APP_AUTHOR,
+        "test_config",
+        default=os.path.join(TEST_DATA_DIR, "configrc"),
+    )
+    config.read()
+    assert not os.path.exists(config.user_config_file())
+
+
 def test_read_invalid_config_file():
     config_file = "invalid_configrc"
 
