@@ -179,14 +179,21 @@ class TabularOutputFormatter(object):
 
     def _get_column_types(self, data):
         """Get a list of the data types for each column in *data*."""
-        columns = list(zip_longest(*data))
-        return [self._get_column_type(column) for column in columns]
+        return [self._get_column_type(column) for column in zip_longest(*data)]
 
     def _get_column_type(self, column):
         """Get the most generic data type for iterable *column*."""
-        type_values = [TYPES[self._get_type(v)] for v in column]
-        inverse_types = {v: k for k, v in TYPES.items()}
-        return inverse_types[max(type_values)]
+        result = type(None)
+        for value in column:
+            value_type = self._get_type(value)
+            if value_type is result:
+                continue
+            if value_type is text_type:
+                # Text already has the highest precedence.
+                return text_type
+            if TYPES[value_type] > TYPES[result]:
+                result = value_type
+        return result
 
     def _get_type(self, value):
         """Get the data type for *value*."""

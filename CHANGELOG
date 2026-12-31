@@ -29,6 +29,7 @@
 - Add "Motivation" prompt to the PR template, and related short AI policy doc (internal).
 - Treat empty `XDG_CONFIG_HOME` and `XDG_CONFIG_DIRS` variables as unset, instead of using a path relative to the current directory.
 - Close terminal styles and hyperlinks before the ellipsis when truncating long fields.
+- Reduce peak memory when inferring column types for wide query results.
 
 ## Version 3.1.0
 
