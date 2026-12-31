@@ -9,6 +9,7 @@
 
 ## Checklist
 <!--- We appreciate your help and want to give you credit. Please take a moment to put an `x` in the boxes below as you complete them. -->
+- [ ] I included a Motivation above, written by hand.
 - [ ] I've added this contribution to the `CHANGELOG`.
 - [ ] I've added my name to the `AUTHORS` file (or it's already there).
 - [ ] I installed pre-commit hooks (`uv pip install pre-commit && pre-commit install`), and ran `uv run ruff check .` and `uv run ruff format .`.
