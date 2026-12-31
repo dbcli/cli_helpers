@@ -233,6 +233,20 @@ def test_quote_whitespaces_empty_result():
     assert expected == (list(results[0]), results[1])
 
 
+def test_quote_whitespaces_keeps_other_values():
+    """Test that *quote_whitespaces()* only changes values that need quotes."""
+    data = [[1, None, b"a", " x "], [2.5, "b", None, None], [3, "c", b"d", 4]]
+    headers = ["h1", "h2", "h3", "h4"]
+    expected = [
+        [1, None, b"a", "' x '"],
+        [2.5, "b", None, None],
+        [3, "c", b"d", "'4'"],
+    ]
+    results = quote_whitespaces(data, headers)
+
+    assert (expected, headers) == (list(results[0]), results[1])
+
+
 def test_quote_whitespaces_non_spaces():
     """Test the quote_whitespaces() function with non-spaces."""
     data = [["\tbefore", "after \r"], ["\n both  ", "none"]]
