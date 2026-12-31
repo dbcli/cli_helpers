@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+(released on xxxx-xx-xx)
+
+## Version 3.2.0
+
+(released on 2026-12-31)
+
 - Support display of Postgres `memoryview` values.
 - Preserve unnamed columns when applying timestamp formats.
 - Write every value of repeated column names in the `jsonl` formats: a second `id` becomes `id_1`.
