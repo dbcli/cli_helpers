@@ -21,8 +21,12 @@
 - Keep the escape codes of a styled missing value whole when truncating fields.
 - Ignore every terminal escape sequence, such as hyperlinks, when truncating fields and aligning vertical headers.
 - Fix inaccurate API docstrings and expand the quickstart with output formats, preprocessors, and configuration examples.
+- Keep the other settings of a section when a later config file sets only some of them.
 - Write the default config file on `Config.read()` when `write_default` is set, and create its directory if needed.
 - Raise `DefaultConfigValidationError` for invalid defaults outside a section or in a nested section too.
+- Keep missing values, numbers and binary values as they are in `quote_whitespaces`, unless they need quotes.
+- Deprecate `cli_helpers.config`, emitting a `UserWarning` if imported.
+- Add "Motivation" prompt to the PR template, and related short AI policy doc (internal).
 - Treat empty `XDG_CONFIG_HOME` and `XDG_CONFIG_DIRS` variables as unset, instead of using a path relative to the current directory.
 
 ## Version 3.1.0
