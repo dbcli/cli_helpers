@@ -3,14 +3,20 @@
 
 from __future__ import unicode_literals
 
+import copy
 import io
 import logging
 import os
+import warnings
 
 from configobj import ConfigObj, ConfigObjError, flatten_errors
 from validate import ValidateError, Validator
 
 from .compat import MAC, WIN, UserDict, text_type
+
+warnings.warn(
+    "Deprecated cli_helpers.config has been imported.", UserWarning, stacklevel=2
+)
 
 logger = logging.getLogger(__name__)
 
@@ -121,7 +127,8 @@ class Config(UserDict, object):
         elif self.default_file:
             self.default_config, _ = self.read_config_file(self.default_file)
 
-        self.update(self.default_config)
+        # Later files are merged into these sections, so don't share them.
+        self.update(copy.deepcopy(self.default_config))
 
     def read(self):
         """Read the default, additional, system, and user config files.
@@ -248,7 +255,7 @@ class Config(UserDict, object):
         errors = {}
         for _file in files:
             config, valid = self.read_config_file(_file)
-            self.update(config)
+            self.data.merge(config)
             if valid is not True:
                 errors[_file] = valid
         return errors or True
@@ -292,7 +299,7 @@ def get_user_config_dir(app_name, app_author, roaming=True, force_xdg=True):
             os.path.expanduser("~/Library/Application Support"), app_name
         )
     return os.path.join(
-        os.path.expanduser(os.environ.get("XDG_CONFIG_HOME", "~/.config")),
+        os.path.expanduser(os.environ.get("XDG_CONFIG_HOME") or "~/.config"),
         _pathify(app_name),
     )
 
@@ -326,7 +333,7 @@ def get_system_config_dirs(app_name, app_author, force_xdg=True):
         return [os.path.join(folder, app_author, app_name)]
     if MAC and not force_xdg:
         return [os.path.join("/Library/Application Support", app_name)]
-    dirs = os.environ.get("XDG_CONFIG_DIRS", "/etc/xdg")
+    dirs = os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg"
     paths = [os.path.expanduser(x) for x in dirs.split(os.pathsep)]
     return [os.path.join(d, _pathify(app_name)) for d in paths]
 
