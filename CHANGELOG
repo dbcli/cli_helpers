@@ -25,6 +25,7 @@
 - Raise `DefaultConfigValidationError` for invalid defaults outside a section or in a nested section too.
 - Keep missing values, numbers and binary values as they are in `quote_whitespaces`, unless they need quotes.
 - Deprecate `cli_helpers.config`, emitting a `UserWarning` if imported.
+- Add "Motivation" prompt to the PR template, and related short AI policy doc (internal).
 
 ## Version 3.1.0
 
