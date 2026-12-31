@@ -446,6 +446,26 @@ def test_inferred_float_column_type(column):
     assert formatter._get_column_type(column) is float
 
 
+def test_column_type_stops_at_text():
+    def column():
+        yield None
+        yield 1
+        yield "name"
+        pytest.fail("More values cannot change a text column's type")
+
+    assert TabularOutputFormatter()._get_column_type(column()) is text_type
+
+
+def test_column_types_with_ragged_rows():
+    rows = [(1, None), (2.5,), ("three", b"b", None), (4, "c", None, 1)]
+    assert TabularOutputFormatter()._get_column_types(rows) == [
+        text_type,
+        text_type,
+        type(None),
+        int,
+    ]
+
+
 @pytest.mark.parametrize("number_type", [float, Decimal])
 def test_format_numbers_with_inferred_types(number_type):
     from cli_helpers.tabular_output.preprocessors import format_numbers
