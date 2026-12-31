@@ -118,8 +118,12 @@ naming the agent to commit messages.
 ### Pull Requests
 
 Before creating or updating a pull request, inspect and follow
-`.github/PULL_REQUEST_TEMPLATE.md` if it exists. Run the relevant tests and report
-the exact commands and results.
+`.github/PULL_REQUEST_TEMPLATE.md` if it exists. Run the steps accompanied by
+checkboxes in the template, and report the exact commands and results.
+
+When opening a PR via automation, do not generate agentic text for the
+"Motivation" section in the pull request template.  Leave that empty for a
+human to write.
 
 ## See Also
 
