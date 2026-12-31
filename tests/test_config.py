@@ -4,6 +4,8 @@
 from __future__ import unicode_literals
 
 import os
+import subprocess
+import sys
 from unittest.mock import MagicMock
 
 import pytest
@@ -45,6 +47,20 @@ def _mocked_user_config(temp_dir, *args, **kwargs):
         return_value=os.path.join(temp_dir, config.filename)
     )
     return config
+
+
+def test_import_warns():
+    """Importing config emits a warning visible with default filters."""
+    result = subprocess.run(
+        [sys.executable, "-Wdefault", "-c", "import cli_helpers.config"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert (
+        "UserWarning: Deprecated cli_helpers.config has been imported." in result.stderr
+    )
+    assert "<string>:1:" in result.stderr
 
 
 def test_user_config_dir():

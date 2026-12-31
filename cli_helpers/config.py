@@ -6,11 +6,16 @@ from __future__ import unicode_literals
 import io
 import logging
 import os
+import warnings
 
 from configobj import ConfigObj, ConfigObjError, flatten_errors
 from validate import ValidateError, Validator
 
 from .compat import MAC, WIN, UserDict, text_type
+
+warnings.warn(
+    "Deprecated cli_helpers.config has been imported.", UserWarning, stacklevel=2
+)
 
 logger = logging.getLogger(__name__)
 
