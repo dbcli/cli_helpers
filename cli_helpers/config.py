@@ -299,7 +299,7 @@ def get_user_config_dir(app_name, app_author, roaming=True, force_xdg=True):
             os.path.expanduser("~/Library/Application Support"), app_name
         )
     return os.path.join(
-        os.path.expanduser(os.environ.get("XDG_CONFIG_HOME", "~/.config")),
+        os.path.expanduser(os.environ.get("XDG_CONFIG_HOME") or "~/.config"),
         _pathify(app_name),
     )
 
@@ -333,7 +333,7 @@ def get_system_config_dirs(app_name, app_author, force_xdg=True):
         return [os.path.join(folder, app_author, app_name)]
     if MAC and not force_xdg:
         return [os.path.join("/Library/Application Support", app_name)]
-    dirs = os.environ.get("XDG_CONFIG_DIRS", "/etc/xdg")
+    dirs = os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg"
     paths = [os.path.expanduser(x) for x in dirs.split(os.pathsep)]
     return [os.path.join(d, _pathify(app_name)) for d in paths]
 

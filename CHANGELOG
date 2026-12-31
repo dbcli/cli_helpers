@@ -27,6 +27,7 @@
 - Keep missing values, numbers and binary values as they are in `quote_whitespaces`, unless they need quotes.
 - Deprecate `cli_helpers.config`, emitting a `UserWarning` if imported.
 - Add "Motivation" prompt to the PR template, and related short AI policy doc (internal).
+- Treat empty `XDG_CONFIG_HOME` and `XDG_CONFIG_DIRS` variables as unset, instead of using a path relative to the current directory.
 
 ## Version 3.1.0
 
