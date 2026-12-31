@@ -21,13 +21,11 @@ int_types = (int,)
 
 HAS_PYGMENTS = True
 try:
-    from pygments.formatters.terminal256 import (
-        Terminal256Formatter as Terminal256Formatter,
-    )
-    from pygments.formatters.terminal256 import (
-        TerminalTrueColorFormatter as TerminalTrueColorFormatter,
-    )
+    from pygments.formatters import terminal256
     from pygments.token import Token as Token
+
+    Terminal256Formatter = terminal256.Terminal256Formatter
+    TerminalTrueColorFormatter = terminal256.TerminalTrueColorFormatter
 except ImportError:
     HAS_PYGMENTS = False
     if not TYPE_CHECKING:

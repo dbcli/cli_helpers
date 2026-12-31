@@ -37,11 +37,13 @@ def materialize_rows(
 
 
 @overload
-def bytes_to_string(b: _Binary) -> str: ...
+def bytes_to_string(b: _Binary) -> str:
+    pass
 
 
 @overload
-def bytes_to_string(b: _T) -> _T | str: ...
+def bytes_to_string(b: _T) -> _T | str:
+    pass
 
 
 def bytes_to_string(b: object) -> object:
@@ -67,11 +69,13 @@ def bytes_to_string(b: object) -> object:
 
 
 @overload
-def to_hex_if_bin(b: _Binary) -> str: ...
+def to_hex_if_bin(b: _Binary) -> str:
+    pass
 
 
 @overload
-def to_hex_if_bin(b: _T) -> _T | str: ...
+def to_hex_if_bin(b: _T) -> _T | str:
+    pass
 
 
 def to_hex_if_bin(b: object) -> object:
