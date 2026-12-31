@@ -12,5 +12,12 @@
 - [ ] I included a Motivation above, written by hand.
 - [ ] I've added this contribution to the `CHANGELOG`.
 - [ ] I've added my name to the `AUTHORS` file (or it's already there).
-- [ ] I installed pre-commit hooks (`uv pip install pre-commit && pre-commit install`), and ran `uv run ruff check .` and `uv run ruff format .`.
-- [x] Please squash merge this pull request (uncheck if you'd like us to merge as multiple commits)
+- [ ] I installed pre-commit hooks by running
+   ```bash
+   uv pip install pre-commit && pre-commit install
+   ```
+- [ ] To lint and format the code, I ran
+   ```bash
+   uv run ruff check . && uv run ruff format .
+   ```
+- [x] Please squash merge this pull request (uncheck if you'd like us to merge as multiple commits).
