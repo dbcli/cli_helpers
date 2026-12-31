@@ -5,6 +5,7 @@
 (released on xxxx-xx-xx)
 
 - Exempt documentation-only PRs from CodeQL checks (internal).
+- Type-check shared utilities and their tests with strict mypy (internal).
 
 ## Version 3.2.0
 

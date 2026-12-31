@@ -28,11 +28,13 @@ annotated (2.6%). `mypy --strict cli_helpers` reported 174 errors across 10 of
 13 source modules, mostly untyped definitions and calls, as well as missing
 third-party stubs and existing type inconsistencies.
 
+Run the utilities pilot on its own with the Pygments stubs installed.
+
+```bash
+uv run --with mypy --with types-Pygments mypy --strict cli_helpers/utils.py tests/test_utils.py
+```
+
 Plan:
-- Pilot on `cli_helpers/utils.py`: annotate its public functions and required
-  private helpers, then check the module and its tests with mypy. Use the
-  pilot to establish conventions for callbacks, iterables, and optional
-  values.
 - Expand by public API area: configuration, output formatting, preprocessors,
   and adapters. Annotate API contracts, not only inferred implementation
   types.
