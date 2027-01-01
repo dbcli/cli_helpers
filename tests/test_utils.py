@@ -104,7 +104,9 @@ def test_strip_ansi(value: str) -> None:
         ("\x1b]8;;https://example.com\x1b\\", "\x1b]8;;\x1b\\"),
     ],
 )
-def test_truncate_string_closes_styles_and_links_before_the_ellipsis(start: str, end: str) -> None:
+def test_truncate_string_closes_styles_and_links_before_the_ellipsis(
+    start: str, end: str
+) -> None:
     value = start + "abcdef" + end
     assert utils.truncate_string(value, 5) == start + "ab" + end + "..."
     assert utils.truncate_string(value, 2) == start + "ab" + end
