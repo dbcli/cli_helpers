@@ -118,6 +118,11 @@ Format Python files and run lint checks with Ruff::
     $ ruff format .
     $ ruff check .
 
+Run the strict type checks for the modules and tests listed in
+``[tool.mypy]`` in ``pyproject.toml``::
+
+    $ uv run mypy
+
 Then commit and push the fixes.
 
 To run Ruff automatically on every commit, install ``pre-commit`` and its

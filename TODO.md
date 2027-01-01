@@ -28,17 +28,14 @@ annotated (2.6%). `mypy --strict cli_helpers` reported 174 errors across 10 of
 13 source modules, mostly untyped definitions and calls, as well as missing
 third-party stubs and existing type inconsistencies.
 
+Run `uv run mypy` to check the utilities and their tests in strict mode.
+
 Plan:
-- Pilot on `cli_helpers/utils.py`: annotate its public functions and required
-  private helpers, then check the module and its tests with mypy. Use the
-  pilot to establish conventions for callbacks, iterables, and optional
-  values.
 - Expand by public API area: configuration, output formatting, preprocessors,
   and adapters. Annotate API contracts, not only inferred implementation
   types.
-- Add mypy to development dependencies and configure tox/CI after the pilot
-  demonstrates value. Start with annotated modules and expand coverage; use
-  targeted stubs or narrow configuration for untyped dependencies.
+- Extend `tool.mypy.files` in `pyproject.toml` as modules and their tests
+  are annotated. Use targeted stubs for untyped dependencies.
 - Do not gate releases until the check is stable. Add `py.typed` only if
   CLI Helpers intentionally supports inline types as part of its public API
   and the exported surface is substantially annotated.

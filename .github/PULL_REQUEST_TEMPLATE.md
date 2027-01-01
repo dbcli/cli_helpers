@@ -20,4 +20,5 @@
    ```bash
    uv run ruff check . && uv run ruff format .
    ```
+- [ ] I ran `uv run mypy`.
 - [x] Please squash merge this pull request (uncheck if you'd like us to merge as multiple commits).

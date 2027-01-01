@@ -87,6 +87,11 @@ ruff check .
 
 The pre-commit configuration runs Ruff formatting and lint checks.
 
+### Type Checking
+
+Run `uv run mypy` before submitting changes. The `[tool.mypy]` section in
+`pyproject.toml` lists the modules and tests covered by strict checking.
+
 ### Documentation
 
 Build the Sphinx documentation with:

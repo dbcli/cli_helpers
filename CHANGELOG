@@ -6,6 +6,7 @@
 
 - Exempt documentation-only PRs from CodeQL checks (internal).
 - Discourage agent attribution in PR descriptions as well as commit messages (internal).
+- Type-check shared utilities and their tests with strict mypy (internal).
 
 ## Version 3.2.0
 
