@@ -18,7 +18,6 @@
    ```
 - [ ] To lint and format the code, I ran
    ```bash
-   uv run ruff check . && uv run ruff format .
+   uv run ruff check . && uv run ruff format . && uv run mypy .
    ```
-- [ ] I ran `uv run mypy`.
 - [x] Please squash merge this pull request (uncheck if you'd like us to merge as multiple commits).
