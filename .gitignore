@@ -14,3 +14,4 @@ cli_helpers/_version.py
 .idea/
 .cache/
 .vscode/
+uv.lock
