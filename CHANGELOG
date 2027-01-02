@@ -9,7 +9,8 @@
 - Type-check shared utilities and their tests with strict mypy (internal).
 - Pin `mypy` dev dependency (internal).
 - Gitignore the `uv.lock` file (internal).
-	
+- Document the deprecation of `cli_helpers/config.py` (internal).
+
 ## Version 3.2.0
 
 (released on 2026-12-31)
